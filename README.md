@@ -11,7 +11,7 @@ Deux liens seulement :
 
 ## Déroulé d'une manche
 
-1. Sur l'écran de scène, cliquez **Lancer la manche**. 5 morceaux connus et 5 styles sont tirés au sort (sans les morceaux déjà joués).
+1. Sur l'écran de scène, cliquez **Lancer la manche**. 5 morceaux connus et 5 styles sont tirés au sort. Un morceau déjà proposé ne revient pas de la soirée (la liste par défaut compte environ 300 morceaux, soit une soixantaine de manches).
 2. **Vote (2 min)** : sur son téléphone, chacun choisit un morceau et un style. Les votes s'affichent en direct sur l'écran.
 3. À zéro, le morceau et le style gagnants tombent, avec une condition spéciale tirée au sort. **Préparation (5 min)** avec minuteur.
 4. À zéro, **live** : les deux groupes jouent. Pendant ce temps, le public touche l'équipe qui lui plaît sur son téléphone (et peut changer d'avis à tout moment) : une **jauge** penche en direct d'une équipe vers l'autre sur l'écran.
