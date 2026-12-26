@@ -263,7 +263,7 @@ function renderPublic(){
 }
 
 /* ---------- Vue ÉCRAN DE SCÈNE (pilote la soirée) ---------- */
-let showSet=false;
+let showSet=false,showHelp=false;
 function renderScreen(){
   const r=round();const ph=S.phase;let h="",ctl="";
   const next=r?Number(r.n)+1:1;
@@ -272,10 +272,11 @@ function renderScreen(){
   else if(ph==="prepa"){h=`<div class="stage">Manche ${esc(r.n)} · Préparation en coulisses</div>${timer("huge")}${themeCard(r)}`;ctl=`<button class="small" data-act="skip">Commencer le live maintenant</button>`}
   else if(ph==="live"){h=`<div class="stage">Manche ${esc(r.n)} · Ça joue ! Faites pencher la jauge sur votre téléphone</div>${gauge()}<div style="margin-top:3vh">${themeCard(r)}</div>`;ctl=`<button class="primary" data-act="final">Fin du live : dernière minute de vote</button>`}
   else if(ph==="final"){h=`<div class="stage">Manche ${esc(r.n)} · Dernière minute pour voter</div>${timer()}${gauge()}<div style="margin-top:3vh">${themeCard(r)}</div>`;ctl=`<button class="small" data-act="skip">Clore le vote maintenant</button>`}
-  else if(ph==="resultat"){h=`<div class="stage">Manche ${esc(r.n)}</div>${resultBlock()}`;ctl=`<button class="primary" data-act="start">Lancer la manche ${next}</button>`}
+  else if(ph==="resultat"){h=`<div class="stage">Manche ${esc(r.n)}</div>${resultBlock()}<h3 style="font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(22px,2.4vw,40px);margin:4vh 0 1.5vh">Prochaine manche : comment ça marche ?</h3>${howTo()}`;ctl=`<button class="primary" data-act="start">Lancer la manche ${next}</button>`}
+  if(ph!=="attente"&&r)ctl+=`<button class="small" data-act="help">Afficher « Comment ça marche ? »</button>`;
   ctl+=`<button class="small" data-act="settings">Réglages</button>`;
   const n=r?Object.keys(((T.socks||{})[r.id])||{}).length:0;
-  $("#app").innerHTML=`<div class="screen">${vsBand()}<div class="sc"><div>${h}${r&&ph!=="attente"?hint(ph):""}<div class="ctl">${ctl}</div></div><div class="qr"><div class="code" id="qr"></div><p>Votez ici</p></div></div>${n?`<div class="sockcount">${n} chaussette${n>1?"s":""} lancée${n>1?"s":""}</div>`:""}</div>${showSet?settingsHtml():""}`;
+  $("#app").innerHTML=`<div class="screen">${vsBand()}<div class="sc"><div>${h}${r&&ph!=="attente"?hint(ph):""}<div class="ctl">${ctl}</div></div><div class="qr"><div class="code" id="qr"></div><p>Votez ici</p></div></div>${n?`<div class="sockcount">${n} chaussette${n>1?"s":""} lancée${n>1?"s":""}</div>`:""}</div>${showSet?settingsHtml():""}${showHelp?`<div class="set" data-act-close="1"><div class="card" style="width:min(1100px,100%);padding:4vh 4vw"><h2 style="font-size:clamp(36px,5vw,80px);margin-bottom:3vh">Comment ça marche ?</h2>${howTo()}<div class="ctl"><button class="primary" data-act="closehelp">Fermer</button></div></div></div>`:""}`;
   drawQR($("#qr"),baseUrl());
 }
 const dur=sec=>sec%60?`${sec} s`:`${sec/60} min`;
@@ -360,6 +361,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   const a=b.dataset.act;if(!a)return;e.preventDefault();
   if(a==="settings"){showSet=true;return render()}
   if(a==="closeset"){showSet=false;return render()}
+  if(a==="help"){showHelp=true;return render()}
+  if(a==="closehelp"){showHelp=false;return render()}
   if(a==="reset"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Cliquer encore pour confirmer";b.classList.add("primary");return}
     store.set("votes",null);store.set("socks",null);showSet=false;setState({phase:"attente"});return toast("Soirée remise à zéro")}
   step(a);
