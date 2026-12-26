@@ -225,7 +225,7 @@ function tally(kind,options){const v=votesOf(kind);const m={};options.forEach(o=
 function winnerOf(kind,options){const{m}=tally(kind,options);const max=Math.max(...options.map(o=>m[o]));return pick(options.filter(o=>m[o]===max))}
 const teamName=k=>k==="a"?C.teamA.name:C.teamB.name;
 const view=()=>location.hash.slice(1)==="ecran"?"ecran":"public";
-const baseUrl=()=>location.href.split("#")[0];
+const baseUrl=()=>location.origin+location.pathname;
 const left=()=>S.endsAt?Math.max(0,Number(S.endsAt)-store.now()):0;
 const fmt=ms=>{const t=Math.ceil(ms/1000);return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`};
 
@@ -391,6 +391,20 @@ function renderView(){
   else renderPublic();
 }
 addEventListener("hashchange",()=>{lastPub=null;trackPresence();render()});
+
+/* ---------- Mise à jour automatique ----------
+   Une icône d'écran d'accueil ou un onglet resté ouvert garde l'ancienne page en mémoire.
+   La page compare sa version à version.json et se recharge d'elle-même, sans couper un minuteur en cours. */
+const BUILD="2026-12-26-2";let newBuild=null;
+function tryReload(){if(!newBuild)return;
+  const busy=view()==="ecran"?["vote","prepa","final"].includes(S.phase)&&left()>0:["vote","final"].includes(S.phase)&&!document.hidden;
+  if(busy)return;location.replace(baseUrl()+"?v="+encodeURIComponent(newBuild)+location.hash)}
+async function checkVersion(){if(location.protocol!=="https:")return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
+  if(j&&j.v&&String(j.v)!==BUILD){newBuild=String(j.v);tryReload()}}catch(e){}}
+setInterval(checkVersion,60000);setInterval(tryReload,5000);
+addEventListener("visibilitychange",()=>{if(!document.hidden)checkVersion()});
+addEventListener("pageshow",e=>{if(e.persisted)checkVersion()});
+checkVersion();
 trackPresence();
 store.sub(t=>{T=t||{};C=cfg(T);S=Object.assign({phase:"attente"},T.state||{});
   if(S.round){S.round.songOptions=arr(S.round.songOptions);S.round.styleOptions=arr(S.round.styleOptions)}
