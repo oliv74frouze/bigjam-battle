@@ -111,6 +111,13 @@ label{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12px
 .set{position:fixed;inset:0;background:rgba(10,7,14,.85);z-index:30;display:grid;place-items:start center;overflow:auto;padding:4vh 16px}
 .set form{width:min(640px,100%);display:grid;gap:4px}
 .later{opacity:.5}
+.gauge{position:relative;display:flex;height:clamp(56px,9vh,120px);border-radius:999px;overflow:hidden;background:#0b0810;border:3px solid #fff;margin:2vh 0 1vh}
+.gauge i{display:block;height:100%;transition:width .8s cubic-bezier(.3,1.4,.5,1)}
+.gauge .ga{background:var(--a)}.gauge .gb{background:var(--b);flex:1}
+.gauge::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:3px dashed rgba(255,255,255,.7)}
+.gl{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:clamp(15px,1.6vw,28px)}
+.wrap .gauge{height:44px}
+@media(prefers-reduced-motion:reduce){.gauge i{transition:none}}
 @media(max-width:700px){.duo{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -210,6 +217,8 @@ function vsBand(){return `<div class="vs"><div class="t a">${esc(C.teamA.name)}<
 function themeCard(r){return `<div class="theme"><div><b>Morceau</b><span>${esc(r.song)}</span></div><div><b>Style</b><span>${esc(r.style)}</span></div>${r.condition?`<div><b>Condition</b><span>${esc(r.condition)}</span></div>`:""}</div>`}
 function bars(kind,options,colors){const{m,tot}=tally(kind,options);return `<div class="bars">${options.map((o,i)=>{const p=tot?Math.round(m[o]*100/tot):0;return `<div class="bar" style="--c:${colors?colors[i]:"#5a4a70"}"><i style="width:${p}%"></i><span>${esc(colors?teamName(o):o)}</span><b>${m[o]} vote${m[o]>1?"s":""}</b></div>`}).join("")}</div>`}
 const timer=(cls="")=>S.endsAt?`<div class="timer ${cls}" data-timer>${fmt(left())}</div>`:"";
+function gauge(){const{m,tot}=tally("live",["a","b"]);const pa=tot?Math.round(m.a*100/tot):50;
+  return `<div class="gauge" role="img" aria-label="Jauge du public : ${pa}% ${esc(C.teamA.name)}, ${100-pa}% ${esc(C.teamB.name)}"><i class="ga" style="width:${pa}%"></i><i class="gb"></i></div><div class="gl"><span>${esc(C.teamA.name)}${tot?` · ${pa}%`:""}</span><span>${tot?`${100-pa}% · `:""}${esc(C.teamB.name)}</span></div>`}
 function resultBlock(){const r=round();if(!r)return"";const opts=["a","b"];const{m,tot}=tally("equipe",opts);
   if(!tot)return `<h2>Pas de vote pour cette manche</h2>`;
   const w=r.winner||winnerOf("equipe",opts);const tie=m.a===m.b;
@@ -231,7 +240,10 @@ function renderPublic(){
   }else if(ph==="prepa"){
     h=`<div class="stage">Manche ${esc(r.n)} · Les musiciens se préparent</div>${timer()}<h2>Le thème est tombé</h2><div class="card">${themeCard(r)}</div>`;
   }else if(ph==="live"){
-    h=`<div class="stage">Manche ${esc(r.n)} · Ça joue !</div><h2>Ouvrez grand les oreilles</h2><div class="card">${themeCard(r)}</div><p class="mute">Le vote s'ouvrira à la fin des prestations.</p>`;
+    const v=myVote("live");
+    h=`<div class="stage">Manche ${esc(r.n)} · Ça joue !</div><h2>Qui vous plaît en ce moment ?</h2><p>Touchez une équipe pour faire pencher la jauge. Changez d'avis autant que vous voulez !</p>
+    <div class="teams"><button class="paddle a ${v==="a"?"on":v?"dim":""}" data-vote="live" data-val="a" style="min-height:120px">${esc(C.teamA.name)}</button><button class="paddle b ${v==="b"?"on":v?"dim":""}" data-vote="live" data-val="b" style="min-height:120px">${esc(C.teamB.name)}</button></div>
+    ${gauge()}<div class="card" style="margin-top:18px">${themeCard(r)}</div><p class="mute" style="font-size:14px">Le vrai vote se fait à la fin des prestations.</p>`;
   }else if(ph==="final"){
     const v=myVote("equipe");
     h=`<div class="stage">Manche ${esc(r.n)} · Fin du vote dans</div>${timer()}<h2>Levez votre panneau !</h2><p>Quelle prestation avez-vous préférée ?</p>
@@ -251,7 +263,7 @@ function renderScreen(){
   if(ph==="attente"||!r){h=`<div class="stage">Scannez le QR code avec votre téléphone</div><h2>Vous choisissez le morceau et le style</h2>`;ctl=`<button class="primary" data-act="start">Lancer la manche ${next}</button>`}
   else if(ph==="vote"){h=`<div class="stage">Manche ${esc(r.n)} · Votez sur votre téléphone</div>${timer()}<div class="duo"><div><h3>Quel morceau ?</h3>${bars("morceau",arr(r.songOptions))}</div><div><h3>Quel style ?</h3>${bars("style",arr(r.styleOptions))}</div></div>`;ctl=`<button class="small" data-act="skip">Clore le vote maintenant</button>`}
   else if(ph==="prepa"){h=`<div class="stage">Manche ${esc(r.n)} · Préparation en coulisses</div>${timer("huge")}${themeCard(r)}`;ctl=`<button class="small" data-act="skip">Commencer le live maintenant</button>`}
-  else if(ph==="live"){h=`<div class="stage">Manche ${esc(r.n)} · Ça joue !</div>${themeCard(r)}`;ctl=`<button class="primary" data-act="final">Fin du live : vote du public</button>`}
+  else if(ph==="live"){h=`<div class="stage">Manche ${esc(r.n)} · Ça joue ! Faites pencher la jauge sur votre téléphone</div>${gauge()}<div style="margin-top:3vh">${themeCard(r)}</div>`;ctl=`<button class="primary" data-act="final">Fin du live : vote du public</button>`}
   else if(ph==="final"){const{tot}=tally("equipe",["a","b"]);h=`<div class="stage">Manche ${esc(r.n)} · Fin du vote dans</div>${timer()}<h2>Levez votre panneau !</h2><p class="big" style="font-size:clamp(28px,4vw,64px);color:var(--spot)">${tot} vote${tot>1?"s":""}</p><p class="mute" style="font-size:clamp(16px,1.6vw,26px)">Le résultat reste secret jusqu'à la fin du vote.</p>`;ctl=`<button class="small" data-act="skip">Clore le vote maintenant</button>`}
   else if(ph==="resultat"){h=`<div class="stage">Manche ${esc(r.n)}</div>${resultBlock()}`;ctl=`<button class="primary" data-act="start">Lancer la manche ${next}</button>`}
   ctl+=`<button class="small" data-act="settings">Réglages</button>`;
@@ -317,8 +329,8 @@ function throwSock(){const r=round();const last=Number(ls("battle-sock")||0);
 
 /* ---------- Événements ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.vote){const r=round();if(!r)return;const k=b.dataset.vote;const open={morceau:"vote",style:"vote",equipe:"final"}[k];
-    if(S.phase!==open||left()<=0)return toast("Ce vote est fermé");store.set(`votes/${r.id}/${k}/${voter}`,b.dataset.val);return}
+  if(b.dataset.vote){const r=round();if(!r)return;const k=b.dataset.vote;const open={morceau:"vote",style:"vote",equipe:"final",live:"live"}[k];
+    if(S.phase!==open||(open!=="live"&&left()<=0))return toast("Ce vote est fermé");store.set(`votes/${r.id}/${k}/${voter}`,b.dataset.val);return}
   if(b.id==="sock")return throwSock();
   const a=b.dataset.act;if(!a)return;e.preventDefault();
   if(a==="settings"){showSet=true;return render()}
@@ -331,6 +343,12 @@ document.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="sett
 
 function render(){
   document.documentElement.style.setProperty("--a",color(C.teamA.color));document.documentElement.style.setProperty("--b",color(C.teamB.color));
+  const og=document.querySelector(".gauge .ga");const prev=og?og.style.width:null;
+  renderView();
+  // la jauge glisse depuis sa position précédente au lieu de sauter
+  const ng=document.querySelector(".gauge .ga");if(ng&&prev&&ng.style.width!==prev){const to=ng.style.width;ng.style.width=prev;void ng.offsetWidth;ng.style.width=to}
+}
+function renderView(){
   if(view()==="ecran"){if(showSet&&$("#settings"))return;lastPub=null;renderScreen()}
   else renderPublic();
 }
