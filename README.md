@@ -14,15 +14,15 @@ Deux liens seulement :
 1. Sur l'écran de scène, cliquez **Lancer la manche**. 5 morceaux connus et 5 styles sont tirés au sort (sans les morceaux déjà joués).
 2. **Vote (2 min)** : sur son téléphone, chacun choisit un morceau et un style. Les votes s'affichent en direct sur l'écran.
 3. À zéro, le morceau et le style gagnants tombent, avec une condition spéciale tirée au sort. **Préparation (5 min)** avec minuteur.
-4. À zéro, **live** : les deux groupes jouent. Pendant ce temps, le public touche l'équipe qui lui plaît sur son téléphone (et peut changer d'avis à tout moment) : une **jauge** penche en direct d'une équipe vers l'autre sur l'écran. Elle ne compte pas pour le résultat, c'est le vote final qui décide.
-5. À la fin du live, cliquez **Fin du live : vote du public**. **Vote final (1 min)** : chacun lève son « panneau » de couleur sur son téléphone.
+4. À zéro, **live** : les deux groupes jouent. Pendant ce temps, le public touche l'équipe qui lui plaît sur son téléphone (et peut changer d'avis à tout moment) : une **jauge** penche en direct d'une équipe vers l'autre sur l'écran.
+5. À la fin du live, cliquez **Fin du live : dernière minute de vote**. Le public a encore **1 minute** pour faire bouger la jauge.
 6. **Résultat** de la manche, puis **Lancer la manche suivante**.
 
-Les petits boutons « Clore le vote maintenant » / « Commencer le live maintenant » permettent d'abréger un minuteur. Pas de score cumulé ni de classement. « Lancer ma chaussette » marche tout le temps (une toutes les 15 secondes par téléphone).
+C'est la jauge finale qui désigne la prestation préférée du public. Les petits boutons « Clore le vote maintenant » / « Commencer le live maintenant » permettent d'abréger un minuteur. Pas de score cumulé ni de classement. « Lancer ma chaussette » marche tout le temps (une toutes les 15 secondes par téléphone).
 
 ## Réglages (bouton sur l'écran de scène)
 
-Noms et couleurs des équipes, durées (vote, préparation, vote final), affichage du détail des votes, listes de morceaux, styles et conditions spéciales, et remise à zéro de la soirée.
+Noms et couleurs des équipes, durées (vote, préparation, minute de vote après le live), affichage du détail des votes, listes de morceaux, styles et conditions spéciales, et remise à zéro de la soirée.
 
 ## Où sont les données
 
