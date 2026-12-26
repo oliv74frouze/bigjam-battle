@@ -111,6 +111,8 @@ label{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12px
 .set{position:fixed;inset:0;background:rgba(10,7,14,.85);z-index:30;display:grid;place-items:start center;overflow:auto;padding:4vh 16px}
 .set form{width:min(640px,100%);display:grid;gap:4px}
 .later{opacity:.5}
+.howto{margin:0;padding-left:1.4em;display:grid;gap:1.2vh;font-size:clamp(17px,1.9vw,32px);line-height:1.3}.howto li::marker{color:var(--spot);font-family:Anton,Impact,sans-serif}
+.hint{font-size:clamp(17px,1.8vw,30px);font-weight:700;color:var(--spot);margin:2.5vh 0 0;line-height:1.3;max-width:40em}
 .vs .pts{display:inline-grid;place-items:center;min-width:1.5em;margin:0 .45em;padding:.05em .3em;border-radius:10px;background:rgba(0,0,0,.28);font-variant-numeric:tabular-nums}
 .tally{display:flex;align-items:baseline;gap:.6em;flex-wrap:wrap;font-family:Anton,Impact,sans-serif;font-size:clamp(24px,3vw,52px);line-height:1.1}.tally b{font-weight:400;color:var(--spot);font-variant-numeric:tabular-nums}
 .gauge{position:relative;display:flex;height:clamp(56px,9vh,120px);border-radius:999px;overflow:hidden;background:#0b0810;border:3px solid #fff;margin:2vh 0 1vh}
@@ -265,7 +267,7 @@ let showSet=false;
 function renderScreen(){
   const r=round();const ph=S.phase;let h="",ctl="";
   const next=r?Number(r.n)+1:1;
-  if(ph==="attente"||!r){h=`<div class="stage">Scannez le QR code avec votre téléphone</div><h2>Vous choisissez le morceau, le style, et la jauge désigne votre prestation préférée</h2>${score().a+score().b?`<div class="stage" style="margin-top:2vh">Score de la soirée</div>${scoreLine()}`:""}`;ctl=`<button class="primary" data-act="start">Lancer la manche ${next}</button>`}
+  if(ph==="attente"||!r){h=`<div class="stage">${r?"Merci ! Prochaine manche dans un instant":"Bienvenue à la battle !"}</div><h2>Comment ça marche ?</h2>${howTo()}${score().a+score().b?`<div class="stage" style="margin-top:3vh">Score de la soirée</div>${scoreLine()}`:""}`;ctl=`<button class="primary" data-act="start">Lancer la manche ${next}</button>`}
   else if(ph==="vote"){h=`<div class="stage">Manche ${esc(r.n)} · Votez sur votre téléphone</div>${timer()}<div class="duo"><div><h3>Quel morceau ?</h3>${bars("morceau",arr(r.songOptions))}</div><div><h3>Quel style ?</h3>${bars("style",arr(r.styleOptions))}</div></div>`;ctl=`<button class="small" data-act="skip">Clore le vote maintenant</button>`}
   else if(ph==="prepa"){h=`<div class="stage">Manche ${esc(r.n)} · Préparation en coulisses</div>${timer("huge")}${themeCard(r)}`;ctl=`<button class="small" data-act="skip">Commencer le live maintenant</button>`}
   else if(ph==="live"){h=`<div class="stage">Manche ${esc(r.n)} · Ça joue ! Faites pencher la jauge sur votre téléphone</div>${gauge()}<div style="margin-top:3vh">${themeCard(r)}</div>`;ctl=`<button class="primary" data-act="final">Fin du live : dernière minute de vote</button>`}
@@ -273,9 +275,23 @@ function renderScreen(){
   else if(ph==="resultat"){h=`<div class="stage">Manche ${esc(r.n)}</div>${resultBlock()}`;ctl=`<button class="primary" data-act="start">Lancer la manche ${next}</button>`}
   ctl+=`<button class="small" data-act="settings">Réglages</button>`;
   const n=r?Object.keys(((T.socks||{})[r.id])||{}).length:0;
-  $("#app").innerHTML=`<div class="screen">${vsBand()}<div class="sc"><div>${h}<div class="ctl">${ctl}</div></div><div class="qr"><div class="code" id="qr"></div><p>Votez ici</p></div></div>${n?`<div class="sockcount">${n} chaussette${n>1?"s":""} lancée${n>1?"s":""}</div>`:""}</div>${showSet?settingsHtml():""}`;
+  $("#app").innerHTML=`<div class="screen">${vsBand()}<div class="sc"><div>${h}${r&&ph!=="attente"?hint(ph):""}<div class="ctl">${ctl}</div></div><div class="qr"><div class="code" id="qr"></div><p>Votez ici</p></div></div>${n?`<div class="sockcount">${n} chaussette${n>1?"s":""} lancée${n>1?"s":""}</div>`:""}</div>${showSet?settingsHtml():""}`;
   drawQR($("#qr"),baseUrl());
 }
+const dur=sec=>sec%60?`${sec} s`:`${sec/60} min`;
+function howTo(){return `<ol class="howto">
+  <li><b>Scannez le QR code</b> avec votre téléphone et gardez la page ouverte.</li>
+  <li><b>Votez</b> pour 1 morceau et 1 style (${dur(C.voteSec)}).</li>
+  <li>Les musiciens se préparent ${dur(Math.round(C.prepMin*60))}, puis <b>jouent en live</b>.</li>
+  <li>Pendant le live, <b>touchez votre équipe préférée</b> : la jauge penche en direct.</li>
+  <li>Après le live, encore ${dur(C.finalSec)} pour voter : <b>la jauge désigne le gagnant</b> de la manche.</li></ol>
+  <p class="hint">Et à tout moment : lancez votre chaussette !</p>`}
+function hint(ph){return `<p class="hint">${{
+  vote:"À vous : sur votre téléphone, choisissez 1 morceau et 1 style avant la fin du chrono.",
+  prepa:"Les musiciens se préparent en coulisses. Gardez votre téléphone : vous voterez pendant le live.",
+  live:"À vous : touchez l'équipe qui vous plaît sur votre téléphone. Vous pouvez changer d'avis à tout moment.",
+  final:"Dernière chance : touchez votre équipe préférée. À zéro, la jauge désigne le gagnant.",
+  resultat:"Bravo aux deux groupes ! Gardez la page ouverte pour la manche suivante."}[ph]||""}</p>`}
 function settingsHtml(){const d=C;return `<div class="set"><form class="card" id="settings"><h3>Réglages</h3>
   <div class="teams"><div><label for="an">Équipe A</label><input id="an" value="${esc(d.teamA.name)}"><input id="ac" type="color" value="${color(d.teamA.color)}" style="margin-top:6px;height:44px;padding:4px"></div><div><label for="bn">Équipe B</label><input id="bn" value="${esc(d.teamB.name)}"><input id="bc" type="color" value="${color(d.teamB.color)}" style="margin-top:6px;height:44px;padding:4px"></div></div>
   <div class="teams"><div><label for="vs">Vote du morceau (secondes)</label><input id="vs" type="number" min="15" max="900" value="${esc(d.voteSec)}"></div><div><label for="pm">Préparation (minutes)</label><input id="pm" type="number" min="0.5" max="30" step="0.5" value="${esc(d.prepMin)}"></div></div>
