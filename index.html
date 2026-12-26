@@ -100,17 +100,28 @@ label{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12px
 .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--spot);color:#1a1208;padding:10px 18px;border-radius:12px;font-weight:700;z-index:20;display:none}
 @media(max-width:860px){.regie{grid-template-columns:minmax(0,1fr)}.sc{grid-template-columns:minmax(0,1fr)}.qr{justify-self:center}}
 @media(prefers-reduced-motion:reduce){.flying{animation-duration:.01s}.bar i{transition:none}}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:3vh;align-items:center}
+.ctl .primary{font-size:clamp(18px,1.8vw,28px);min-height:clamp(52px,6vh,80px);padding:10px 28px}
+.ctl .small{min-height:40px;font-size:14px;padding:6px 14px;background:transparent}
+.timer{font-family:Anton,Impact,sans-serif;color:var(--spot);font-variant-numeric:tabular-nums;line-height:1}
+.wrap .timer{font-size:44px;margin:4px 0 14px}
+.sc .timer{font-size:clamp(48px,6vw,110px);margin-bottom:2vh}
+.sc .timer.huge{font-size:clamp(90px,14vw,240px)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3vw}.duo h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(24px,2.6vw,44px);margin:0 0 1.5vh}
+.set{position:fixed;inset:0;background:rgba(10,7,14,.85);z-index:30;display:grid;place-items:start center;overflow:auto;padding:4vh 16px}
+.set form{width:min(640px,100%);display:grid;gap:4px}
+.later{opacity:.5}
+@media(max-width:700px){.duo{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<div id="demo" class="demo" hidden>Mode démo : les votes ne sont partagés qu'entre les onglets de ce navigateur. (Supabase non configuré).<br><b>Changer de vue :</b> <a href="#public">Public</a> · <a href="#ecran">Écran de scène</a> · <a href="#regie">Régie (code 1234)</a></div>
+<div id="demo" class="demo" hidden>Mode démo : les votes ne sont partagés qu'entre les onglets de ce navigateur. <b>Changer de vue :</b> <a href="#public">Public</a> · <a href="#ecran">Écran de scène</a></div>
 <div id="app"><p class="wrap mute">Chargement…</p></div>
 <div id="socks" class="socks"></div>
 <div id="toast" class="toast"></div>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="sock" viewBox="0 0 64 64"><path d="M22 4h20v28c0 4 1 6 4 9l6 6c5 5 3 13-4 14-3 1-6 0-8-2L22 41c-3-3-4-6-4-10V4z" fill="#fff" stroke="#1a1208" stroke-width="3" stroke-linejoin="round"/><path d="M20 4h24v9H20z" fill="#ff3b5c" stroke="#1a1208" stroke-width="3"/><path d="M20 17h24" stroke="#2ec4ff" stroke-width="4"/><path d="M38 47l8 8" stroke="#1a1208" stroke-width="3" stroke-linecap="round" opacity=".35"/></symbol>
 </defs></svg>
-
 <!-- Supabase (base de données temps réel) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.97.0/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -122,17 +133,17 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 </script>
 <script>
 {
-/* ---------- Valeurs par défaut (modifiables ensuite dans la régie) ---------- */
+/* ---------- Réglages par défaut (modifiables dans « Réglages » sur l'écran de scène) ---------- */
 const DEFAULT_CONFIG = {
   teamA:{name:"Bands in Gardouch",color:"#ff3b5c"},
   teamB:{name:"Éclosions",color:"#2ec4ff"},
-  pin:"1234", nSongs:3, nStyles:4, allowProposals:true, showPct:true,
-  songs:["Smells Like Teen Spirit – Nirvana","Billie Jean – Michael Jackson","Seven Nation Army – The White Stripes","Get Lucky – Daft Punk","Bohemian Rhapsody – Queen","La Bohème – Charles Aznavour","Superstition – Stevie Wonder","Wonderwall – Oasis","Toxic – Britney Spears","Les Champs-Élysées – Joe Dassin","Hotel California – Eagles","Africa – Toto"],
+  voteSec:120, prepMin:5, finalSec:60, showPct:true,
+  songs:["Smells Like Teen Spirit – Nirvana","Billie Jean – Michael Jackson","Seven Nation Army – The White Stripes","Get Lucky – Daft Punk","Bohemian Rhapsody – Queen","Another One Bites the Dust – Queen","Superstition – Stevie Wonder","Wonderwall – Oasis","Toxic – Britney Spears","Les Champs-Élysées – Joe Dassin","Hotel California – Eagles","Africa – Toto","Hey Jude – The Beatles","Come Together – The Beatles","(I Can't Get No) Satisfaction – The Rolling Stones","Sweet Child O' Mine – Guns N' Roses","Back in Black – AC/DC","Highway to Hell – AC/DC","Smoke on the Water – Deep Purple","Another Brick in the Wall – Pink Floyd","Losing My Religion – R.E.M.","Zombie – The Cranberries","Every Breath You Take – The Police","Sweet Dreams (Are Made of This) – Eurythmics","Take On Me – a-ha","Girls Just Want to Have Fun – Cyndi Lauper","Like a Prayer – Madonna","I Will Survive – Gloria Gaynor","Stayin' Alive – Bee Gees","Dancing Queen – ABBA","Respect – Aretha Franklin","Hit the Road Jack – Ray Charles","Johnny B. Goode – Chuck Berry","Stand by Me – Ben E. King","I Feel Good – James Brown","No Woman, No Cry – Bob Marley","Could You Be Loved – Bob Marley","Rolling in the Deep – Adele","Uptown Funk – Mark Ronson ft. Bruno Mars","Happy – Pharrell Williams","Crazy in Love – Beyoncé","Umbrella – Rihanna","Bad Romance – Lady Gaga","Viva la Vida – Coldplay","Mr. Brightside – The Killers","Californication – Red Hot Chili Peppers","Feel Good Inc. – Gorillaz","Blinding Lights – The Weeknd","Lose Yourself – Eminem","Hey Ya! – OutKast","Crazy – Gnarls Barkley","Valerie – Amy Winehouse","Should I Stay or Should I Go – The Clash","Basket Case – Green Day","Enter Sandman – Metallica","Livin' on a Prayer – Bon Jovi","Eye of the Tiger – Survivor","Space Oddity – David Bowie","Let's Dance – David Bowie","I'm Still Standing – Elton John","Sultans of Swing – Dire Straits","Purple Rain – Prince","Thriller – Michael Jackson","September – Earth, Wind & Fire","Le Freak – Chic","Sunny – Boney M.","Y.M.C.A. – Village People","Sweet Home Alabama – Lynyrd Skynyrd","Jolene – Dolly Parton","Light My Fire – The Doors","House of the Rising Sun – The Animals","La Vie en rose – Édith Piaf","Ne me quitte pas – Jacques Brel","Comme d'habitude – Claude François","Alexandrie Alexandra – Claude François","Le Sud – Nino Ferrer","Allumer le feu – Johnny Hallyday","Les Lacs du Connemara – Michel Sardou","Ella, elle l'a – France Gall","Quand la musique est bonne – Jean-Jacques Goldman","L'Aventurier – Indochine","Un autre monde – Téléphone","Mistral gagnant – Renaud","Voyage voyage – Desireless","Joe le taxi – Vanessa Paradis","Alors on danse – Stromae","Papaoutai – Stromae","Dernière danse – Indila","Je veux – Zaz","Tout oublier – Angèle","Djadja – Aya Nakamura","Bella ciao – Traditionnel","Despacito – Luis Fonsi","La Bamba – Ritchie Valens","Shape of You – Ed Sheeran","Levitating – Dua Lipa","Bad Guy – Billie Eilish","Dance Monkey – Tones and I","Somebody That I Used to Know – Gotye","Take Me to Church – Hozier"],
   styles:["Jazz","Reggae","Bossa nova","Métal","Disco","Country","Punk","Musette","Funk","Électro","Baroque","Ska","Gospel","Rap","Flamenco","Berceuse","Tango","Mariachi","Musique d'ascenseur","Western spaghetti","Chanson réaliste","Polka","Valse","Hard rock"],
-  conditions:["Aucune condition spéciale","Téléphones et aides visuelles interdits","Tempo imposé : 78 bpm","Sans batterie","Le chant change de voix à chaque couplet","Tout en nuances : interdit de jouer fort","Deux musiciens échangent leurs instruments","Finir par un solo de 30 secondes","Intro a cappella","Tout le morceau en mineur"],
-  preps:[3,5,5,7]
+  conditions:["Aucune condition spéciale","Téléphones et aides visuelles interdits","Tempo imposé : 78 bpm","Sans batterie","Le chant change de voix à chaque couplet","Tout en nuances : interdit de jouer fort","Deux musiciens échangent leurs instruments","Finir par un solo de 30 secondes","Intro a cappella","Tout le morceau en mineur"]
 };
-const PHASES=[["attente","Avant la manche"],["vote-morceau","Vote morceau et style"],["prepa","Préparation"],["prestation","Prestation"],["vote-equipe","Vote du public"],["resultat","Résultat"]];
+const N_OPTIONS=5;
+const PHASES={attente:"Avant la manche",vote:"Vote du public",prepa:"Préparation",live:"En live",final:"Vote final",resultat:"Résultat"};
 
 /* ---------- Petits outils ---------- */
 const $=s=>document.querySelector(s);
@@ -142,10 +153,10 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const color=c=>/^#[0-9a-f]{6}$/i.test(c||"")?c:"#888888";
+const num=(v,d,lo,hi)=>{v=Number(v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",2200)}
 let voter=ls("battle-voter");if(!voter){voter=uid();ls("battle-voter",voter)}
-
 /* ---------- Stockage : Supabase ou démo locale ---------- */
 function setPath(o,path,val){const ks=path.split("/").filter(Boolean);let c=o;for(let i=0;i<ks.length-1;i++){if(typeof c[ks[i]]!=="object"||c[ks[i]]===null)c[ks[i]]={};c=c[ks[i]]}if(val===null)delete c[ks.at(-1)];else c[ks.at(-1)]=val}
 function makeStore(){
@@ -182,30 +193,25 @@ if(store.demo)$("#demo").hidden=false;
 
 /* ---------- État ---------- */
 let T={},C=DEFAULT_CONFIG,S={phase:"attente"};
-function cfg(t){const c=Object.assign({},DEFAULT_CONFIG,t.config||{});c.teamA=Object.assign({},DEFAULT_CONFIG.teamA,c.teamA);c.teamB=Object.assign({},DEFAULT_CONFIG.teamB,c.teamB);["songs","styles","conditions","preps"].forEach(k=>c[k]=arr(c[k]));return c}
+function cfg(t){const c=Object.assign({},DEFAULT_CONFIG,t.config||{});c.teamA=Object.assign({},DEFAULT_CONFIG.teamA,c.teamA);c.teamB=Object.assign({},DEFAULT_CONFIG.teamB,c.teamB);
+  ["songs","styles","conditions"].forEach(k=>{c[k]=arr(c[k]);if(c[k].length<2)c[k]=DEFAULT_CONFIG[k]});
+  c.voteSec=num(c.voteSec,120,15,900);c.prepMin=num(c.prepMin,5,0.5,30);c.finalSec=num(c.finalSec,60,15,600);return c}
 const round=()=>S.round||null;
 function votesOf(kind){const r=round();if(!r)return{};return (((T.votes||{})[r.id]||{})[kind])||{}}
 function tally(kind,options){const v=votesOf(kind);const m={};options.forEach(o=>m[o]=0);Object.values(v).forEach(x=>{if(x in m)m[x]++});const tot=Object.values(m).reduce((a,b)=>a+b,0);return{m,tot}}
-function combos(){const r=round();if(!r)return[];const sv=votesOf("style"),mv=votesOf("morceau");const opts=arr(r.songOptions),sty=arr(r.styleOptions);
-  return opts.map(o=>{const st={};sty.forEach(x=>st[x]=0);let n=0;Object.entries(mv).forEach(([v,x])=>{if(x!==o)return;n++;if(sv[v] in st)st[sv[v]]++});
-    const max=Math.max(0,...Object.values(st));const top=max?sty.filter(x=>st[x]===max):[];return{song:o,n,st,top,max}})}
-function comboBars(){const cs=combos();const tot=cs.reduce((a,c)=>a+c.n,0);
-  return `<div class="bars">${cs.map(c=>{const p=tot?Math.round(c.n*100/tot):0;return `<div class="bar"><i style="width:${p}%"></i><span>${esc(c.song)}${c.top.length?` <em class="mute" style="font-style:normal">· ${esc(c.top.join(" / "))}</em>`:""}</span><b>${c.n} vote${c.n>1?"s":""}</b></div>`}).join("")}</div>`}
 function winnerOf(kind,options){const{m}=tally(kind,options);const max=Math.max(...options.map(o=>m[o]));return pick(options.filter(o=>m[o]===max))}
 const teamName=k=>k==="a"?C.teamA.name:C.teamB.name;
-const view=()=>{const h=location.hash.slice(1);return h==="ecran"||h==="regie"?h:"public"};
+const view=()=>location.hash.slice(1)==="ecran"?"ecran":"public";
 const baseUrl=()=>location.href.split("#")[0];
+const left=()=>S.endsAt?Math.max(0,Number(S.endsAt)-store.now()):0;
+const fmt=ms=>{const t=Math.ceil(ms/1000);return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`};
 
 function vsBand(){return `<div class="vs"><div class="t a">${esc(C.teamA.name)}</div><div class="x">VS</div><div class="t b">${esc(C.teamB.name)}</div></div>`}
-function themeCard(r){return `<div class="theme">
-  <div><b>Morceau</b><span>${esc(r.song||"à voter")}</span></div>
-  <div><b>Style</b><span>${esc(r.style||"à voter")}</span></div>
-  ${r.condition?`<div><b>Condition</b><span>${esc(r.condition)}</span></div>`:""}
-  ${r.prep?`<div><b>Préparation</b><span>${esc(r.prep)} min</span></div>`:""}</div>`}
+function themeCard(r){return `<div class="theme"><div><b>Morceau</b><span>${esc(r.song)}</span></div><div><b>Style</b><span>${esc(r.style)}</span></div>${r.condition?`<div><b>Condition</b><span>${esc(r.condition)}</span></div>`:""}</div>`}
 function bars(kind,options,colors){const{m,tot}=tally(kind,options);return `<div class="bars">${options.map((o,i)=>{const p=tot?Math.round(m[o]*100/tot):0;return `<div class="bar" style="--c:${colors?colors[i]:"#5a4a70"}"><i style="width:${p}%"></i><span>${esc(colors?teamName(o):o)}</span><b>${m[o]} vote${m[o]>1?"s":""}</b></div>`}).join("")}</div>`}
-function clock(r){return r&&r.prepEnd?`<div class="clock" data-end="${Number(r.prepEnd)}">--:--</div>`:""}
-function resultBlock(big){const r=round();if(!r)return"";const opts=["a","b"];const{m,tot}=tally("equipe",opts);
-  if(!tot)return `<p class="mute">Pas de vote enregistré pour cette manche.</p>`;
+const timer=(cls="")=>S.endsAt?`<div class="timer ${cls}" data-timer>${fmt(left())}</div>`:"";
+function resultBlock(){const r=round();if(!r)return"";const opts=["a","b"];const{m,tot}=tally("equipe",opts);
+  if(!tot)return `<h2>Pas de vote pour cette manche</h2>`;
   const w=r.winner||winnerOf("equipe",opts);const tie=m.a===m.b;
   const head=tie?`<div class="winner" style="background:linear-gradient(90deg,${color(C.teamA.color)} 50%,${color(C.teamB.color)} 50%)">Égalité parfaite !</div>`:`<div class="mute" style="margin-bottom:8px">Le public a préféré</div><div class="winner" style="background:${color(w==="a"?C.teamA.color:C.teamB.color)}">${esc(teamName(w))}</div>`;
   return head+(C.showPct?`<div style="margin-top:20px">${bars("equipe",opts,[color(C.teamA.color),color(C.teamB.color)])}</div>`:"")+`<p class="mute" style="margin-top:14px">Ce soir, pas de classement : seulement le plaisir de jouer ensemble.</p>`}
@@ -215,125 +221,91 @@ let lastPub=null;
 function renderPublic(){
   const r=round();const ph=S.phase;let h="";
   const myVote=k=>votesOf(k)[voter];
+  const list=(k,opts)=>`<div class="opts">${opts.map(o=>`<button class="opt ${myVote(k)===o?"on":""}" data-vote="${esc(k)}" data-val="${esc(o)}"><span>${esc(o)}</span>${myVote(k)===o?'<span class="tick">Mon choix</span>':""}</button>`).join("")}</div>`;
   if(ph==="attente"||!r){
-    h=`<div class="stage">Bienvenue</div><h2>La battle va commencer</h2><p>Deux groupes, un morceau et un style choisis par vous. Gardez cette page ouverte : les votes s'affichent ici dès qu'ils sont ouverts.</p>`;
-    h+=`<div class="card" style="margin-top:18px"><div class="stage">Les styles possibles ce soir</div><p style="margin:0">${C.styles.map(esc).join(" · ")}</p><p class="mute" style="font-size:14px;margin:8px 0 0">À chaque manche, vous voterez pour le morceau puis pour le style, parmi une sélection tirée au sort.</p></div>`;
-    if(C.allowProposals)h+=proposeForm();
-  }else if(ph==="vote-morceau"||ph==="vote-style"){
-    const list=(k,opts)=>`<div class="opts">${opts.map(o=>`<button class="opt ${myVote(k)===o?"on":""}" data-vote="${esc(k)}" data-val="${esc(o)}"><span>${esc(o)}</span>${myVote(k)===o?'<span class="tick">Mon choix</span>':""}</button>`).join("")}</div>`;
-    const song=myVote("morceau");
-    h=`<div class="stage">Manche ${esc(r.n)} · 1. Le morceau</div><h2>Quel morceau voulez-vous entendre ?</h2>${list("morceau",arr(r.songOptions))}
-    <div id="stylebox" style="margin-top:30px"><div class="stage">2. Le style de votre morceau</div>${song?`<h2>Et « ${esc(song)} », à quelle sauce ?</h2>${list("style",arr(r.styleOptions))}`:`<p class="mute">Choisissez d'abord un morceau : vous choisirez ensuite son style.</p>`}</div>
-    <p class="mute" style="font-size:14px">Vous pouvez changer d'avis tant que le vote est ouvert.</p>`;
+    h=`<div class="stage">Bienvenue</div><h2>La battle va commencer</h2><p>À chaque manche, vous choisissez le morceau et le style que les musiciens devront jouer, puis vous votez pour la prestation que vous avez préférée. Gardez cette page ouverte : le vote apparaît ici tout seul.</p>`;
+  }else if(ph==="vote"){
+    h=`<div class="stage">Manche ${esc(r.n)} · Fin du vote dans</div>${timer()}<h2>Quel morceau ?</h2>${list("morceau",arr(r.songOptions))}
+    <h2 style="margin-top:30px">Dans quel style ?</h2>${list("style",arr(r.styleOptions))}
+    <p class="mute" style="font-size:14px">Un morceau et un style. Vous pouvez changer d'avis jusqu'à la fin du vote.</p>`;
   }else if(ph==="prepa"){
-    h=`<div class="stage">Manche ${esc(r.n)} · Les musiciens se préparent</div><h2>Le thème est tombé</h2>${clock(r)}<div class="card">${themeCard(r)}</div>`;
-  }else if(ph==="prestation"){
+    h=`<div class="stage">Manche ${esc(r.n)} · Les musiciens se préparent</div>${timer()}<h2>Le thème est tombé</h2><div class="card">${themeCard(r)}</div>`;
+  }else if(ph==="live"){
     h=`<div class="stage">Manche ${esc(r.n)} · Ça joue !</div><h2>Ouvrez grand les oreilles</h2><div class="card">${themeCard(r)}</div><p class="mute">Le vote s'ouvrira à la fin des prestations.</p>`;
-  }else if(ph==="vote-equipe"){
+  }else if(ph==="final"){
     const v=myVote("equipe");
-    h=`<div class="stage">Manche ${esc(r.n)} · Vote final</div><h2>Levez votre panneau !</h2><p>Quelle prestation avez-vous préférée ?</p>
+    h=`<div class="stage">Manche ${esc(r.n)} · Fin du vote dans</div>${timer()}<h2>Levez votre panneau !</h2><p>Quelle prestation avez-vous préférée ?</p>
     <div class="teams"><button class="paddle a ${v==="a"?"on":v?"dim":""}" data-vote="equipe" data-val="a">${esc(C.teamA.name)}</button><button class="paddle b ${v==="b"?"on":v?"dim":""}" data-vote="equipe" data-val="b">${esc(C.teamB.name)}</button></div>`;
   }else if(ph==="resultat"){
     h=`<div class="stage">Manche ${esc(r.n)}</div>${resultBlock()}`;
   }
   const out=vsBand()+`<main class="wrap">${h}</main><button class="sockbtn" id="sock"><svg><use href="#sock"/></svg>Lancer ma chaussette</button>`;
-  if(out===lastPub)return false;lastPub=out;$("#app").innerHTML=out;tick();return true;
+  if(out===lastPub)return;lastPub=out;$("#app").innerHTML=out;
 }
 
-/* ---------- Vue ÉCRAN DE SCÈNE ---------- */
+/* ---------- Vue ÉCRAN DE SCÈNE (pilote la soirée) ---------- */
+let showSet=false;
 function renderScreen(){
-  const r=round();const ph=S.phase;let h="";
-  if(ph==="attente"||!r)h=`<div class="stage">Scannez, votez, lancez vos chaussettes</div><h2>Le public choisit le morceau et le style</h2>`;
-  else if(ph==="vote-morceau")h=`<div class="stage">Manche ${esc(r.n)} · Votez sur votre téléphone</div><h2>Quel morceau, dans quel style ?</h2>${comboBars()}<p class="mute" style="margin-top:2vh;font-size:clamp(14px,1.3vw,22px)">À côté de chaque morceau : le style en tête chez ceux qui l'ont choisi.</p>`;
-  else if(ph==="vote-style")h=`<div class="stage">Manche ${esc(r.n)} · « ${esc(r.song)} »</div><h2>Dans quel style ?</h2>${bars("style",arr(r.styleOptions))}`;
-  else if(ph==="prepa")h=`<div class="stage">Manche ${esc(r.n)} · Préparation en coulisses</div>${clock(r)}${themeCard(r)}`;
-  else if(ph==="prestation")h=`<div class="stage">Manche ${esc(r.n)} · Ça joue !</div>${themeCard(r)}`;
-  else if(ph==="vote-equipe"){const{tot}=tally("equipe",["a","b"]);h=`<div class="stage">Manche ${esc(r.n)}</div><h2>Levez votre panneau !</h2><p class="big" style="font-size:clamp(28px,4vw,64px);color:var(--spot)">${tot} vote${tot>1?"s":""}</p><p class="mute" style="font-size:clamp(16px,1.6vw,26px)">Le résultat reste secret jusqu'à la fin du vote.</p>`}
-  else if(ph==="resultat")h=`<div class="stage">Manche ${esc(r.n)}</div>${resultBlock(true)}`;
+  const r=round();const ph=S.phase;let h="",ctl="";
+  const next=r?Number(r.n)+1:1;
+  if(ph==="attente"||!r){h=`<div class="stage">Scannez le QR code avec votre téléphone</div><h2>Vous choisissez le morceau et le style</h2>`;ctl=`<button class="primary" data-act="start">Lancer la manche ${next}</button>`}
+  else if(ph==="vote"){h=`<div class="stage">Manche ${esc(r.n)} · Votez sur votre téléphone</div>${timer()}<div class="duo"><div><h3>Quel morceau ?</h3>${bars("morceau",arr(r.songOptions))}</div><div><h3>Quel style ?</h3>${bars("style",arr(r.styleOptions))}</div></div>`;ctl=`<button class="small" data-act="skip">Clore le vote maintenant</button>`}
+  else if(ph==="prepa"){h=`<div class="stage">Manche ${esc(r.n)} · Préparation en coulisses</div>${timer("huge")}${themeCard(r)}`;ctl=`<button class="small" data-act="skip">Commencer le live maintenant</button>`}
+  else if(ph==="live"){h=`<div class="stage">Manche ${esc(r.n)} · Ça joue !</div>${themeCard(r)}`;ctl=`<button class="primary" data-act="final">Fin du live : vote du public</button>`}
+  else if(ph==="final"){const{tot}=tally("equipe",["a","b"]);h=`<div class="stage">Manche ${esc(r.n)} · Fin du vote dans</div>${timer()}<h2>Levez votre panneau !</h2><p class="big" style="font-size:clamp(28px,4vw,64px);color:var(--spot)">${tot} vote${tot>1?"s":""}</p><p class="mute" style="font-size:clamp(16px,1.6vw,26px)">Le résultat reste secret jusqu'à la fin du vote.</p>`;ctl=`<button class="small" data-act="skip">Clore le vote maintenant</button>`}
+  else if(ph==="resultat"){h=`<div class="stage">Manche ${esc(r.n)}</div>${resultBlock()}`;ctl=`<button class="primary" data-act="start">Lancer la manche ${next}</button>`}
+  ctl+=`<button class="small" data-act="settings">Réglages</button>`;
   const n=r?Object.keys(((T.socks||{})[r.id])||{}).length:0;
-  $("#app").innerHTML=`<div class="screen">${vsBand()}<div class="sc"><div>${h}</div><div class="qr"><div class="code" id="qr"></div><p>Votez ici</p></div></div>${n?`<div class="sockcount">${n} chaussette${n>1?"s":""} lancée${n>1?"s":""}</div>`:""}</div>`;
-  drawQR($("#qr"),baseUrl());tick();
+  $("#app").innerHTML=`<div class="screen">${vsBand()}<div class="sc"><div>${h}<div class="ctl">${ctl}</div></div><div class="qr"><div class="code" id="qr"></div><p>Votez ici</p></div></div>${n?`<div class="sockcount">${n} chaussette${n>1?"s":""} lancée${n>1?"s":""}</div>`:""}</div>${showSet?settingsHtml():""}`;
+  drawQR($("#qr"),baseUrl());
 }
+function settingsHtml(){const d=C;return `<div class="set"><form class="card" id="settings"><h3>Réglages</h3>
+  <div class="teams"><div><label for="an">Équipe A</label><input id="an" value="${esc(d.teamA.name)}"><input id="ac" type="color" value="${color(d.teamA.color)}" style="margin-top:6px;height:44px;padding:4px"></div><div><label for="bn">Équipe B</label><input id="bn" value="${esc(d.teamB.name)}"><input id="bc" type="color" value="${color(d.teamB.color)}" style="margin-top:6px;height:44px;padding:4px"></div></div>
+  <div class="teams"><div><label for="vs">Vote du morceau (secondes)</label><input id="vs" type="number" min="15" max="900" value="${esc(d.voteSec)}"></div><div><label for="pm">Préparation (minutes)</label><input id="pm" type="number" min="0.5" max="30" step="0.5" value="${esc(d.prepMin)}"></div></div>
+  <label for="fs">Vote final (secondes)</label><input id="fs" type="number" min="15" max="600" value="${esc(d.finalSec)}">
+  <label class="row" style="color:var(--ink)"><input type="checkbox" id="pct" style="width:auto" ${d.showPct?"checked":""}> Montrer le détail des votes au résultat</label>
+  <details><summary style="cursor:pointer;margin:10px 0;font-weight:700">Listes de morceaux, styles et conditions</summary>
+  <label for="songs">Morceaux (un par ligne, 5 tirés au sort à chaque manche)</label><textarea id="songs">${esc(d.songs.join("\n"))}</textarea>
+  <label for="styles">Styles (un par ligne, 5 tirés au sort)</label><textarea id="styles">${esc(d.styles.join("\n"))}</textarea>
+  <label for="conds">Conditions spéciales (une par ligne)</label><textarea id="conds" style="min-height:110px">${esc(d.conditions.join("\n"))}</textarea></details>
+  <div class="row" style="margin-top:12px"><button class="primary">Enregistrer</button><button type="button" data-act="closeset">Fermer</button><span style="flex:1"></span><button type="button" id="resetbtn" data-act="reset">Remettre la soirée à zéro</button></div>
+  <p class="mute" style="font-size:14px;margin:6px 0 0">La remise à zéro efface manches, votes et chaussettes. Les réglages restent.</p></form></div>`}
 
-/* ---------- Vue RÉGIE (organisateur) ---------- */
-let unlocked=sessionStorage.getItem("battle-pin")!=null;
-let draft=null; // paramètres en cours d'édition
-function renderRegie(){
-  if(!unlocked||sessionStorage.getItem("battle-pin")!==String(C.pin)){
-    $("#app").innerHTML=`<form class="gate" id="gate"><h1 style="font-size:34px">Régie de la battle</h1><label for="pin">Code organisateur</label><input id="pin" type="password" inputmode="numeric" autocomplete="off"><button class="primary">Entrer</button><p class="mute" style="font-size:14px">Code par défaut : 1234, à changer dans les paramètres.</p></form>`;return}
-  const r=round();const ph=S.phase;const props=Object.entries(T.proposals||{});
-  const step=PHASES.map(([k,l])=>`<span class="${k===ph?"on":""}">${l}</span>`).join("");
-  let ctrl="",live="";
-  if(ph==="attente"||!r){ctrl=`<button class="primary" data-act="new">Lancer la manche ${r?Number(r.n)+1:1}</button>`;live=`<p class="mute">Tire au sort ${esc(C.nSongs)} morceaux parmi la liste (hors morceaux déjà joués) et ${esc(C.nStyles)} styles, puis ouvre le vote du public.</p>`}
-  else if(ph==="vote-morceau"){ctrl=`<button class="primary" data-act="closeTheme">Clore les votes et tirer la condition</button><button data-act="redrawSongs">Autres morceaux</button><button data-act="redrawStyles">Autres styles</button>`;live=comboBars()+`<p class="mute" style="font-size:14px">À côté de chaque morceau : le style en tête chez ceux qui l'ont choisi.</p>`}
-  else if(ph==="vote-style"){ctrl=`<button class="primary" data-act="closeStyle">Clore le vote du style</button><button data-act="redrawStyles">Retirer d'autres styles</button>`;live=bars("style",arr(r.styleOptions))}
-  else if(ph==="prepa"){ctrl=`<button class="primary" data-act="perform">Lancer la prestation</button><button data-act="redrawCond">Autre condition</button><button data-act="plus1">+1 min</button>`;live=clock(r)+themeCard(r)}
-  else if(ph==="prestation"){ctrl=`<button class="primary" data-act="openTeam">Ouvrir le vote du public</button>`;live=themeCard(r)}
-  else if(ph==="vote-equipe"){ctrl=`<button class="primary" data-act="result">Afficher le résultat</button>`;live=bars("equipe",["a","b"],[color(C.teamA.color),color(C.teamB.color)])+`<p class="mute" style="font-size:14px">Visible ici seulement. Le public et l'écran ne voient que le nombre de votes.</p>`}
-  else if(ph==="resultat"){ctrl=`<button class="primary" data-act="end">Terminer la manche</button>`;live=resultBlock()}
-  const d=draft||C;
-  $("#app").innerHTML=`<div class="regie"><h1>Régie de la battle</h1>
-  <div style="display:grid;gap:18px">
-    <section class="card"><h3>Pilotage${r?` · manche ${esc(r.n)}`:""}</h3><div class="steps">${step}</div><div class="row">${ctrl}</div>${r&&ph!=="attente"?`<button data-act="back" style="justify-self:start;min-height:40px;font-size:14px">Revenir à l'étape précédente</button>`:""}</section>
-    <section class="card"><h3>En direct</h3>${live}</section>
-    <section class="card"><h3>Propositions du public</h3>${props.length?props.map(([id,p])=>`<div class="prop"><span>${esc(p&&p.title)}</span><span class="row"><button data-acc="${esc(id)}">Ajouter à la liste</button><button data-del="${esc(id)}">Retirer</button></span></div>`).join(""):`<p class="mute">Aucune pour l'instant.${C.allowProposals?"":" (Désactivées dans les paramètres.)"}</p>`}</section>
-    <section class="card links"><h3>Liens et QR code</h3><label style="margin-top:0">Page du public (à mettre en QR code)</label><code>${esc(baseUrl())}</code><label>Écran de scène (vidéoprojecteur)</label><code>${esc(baseUrl())}#ecran</code><div class="row"><button data-copy="${esc(baseUrl())}">Copier le lien public</button><a href="#ecran" style="color:var(--spot)">Ouvrir l'écran de scène</a></div><div class="qr" style="justify-self:start"><div class="code" id="qr"></div><p>QR code à imprimer (clic droit, enregistrer l'image)</p></div></section>
-  </div>
-  <form class="card" id="settings"><h3>Paramètres</h3>
-    <div class="teams"><div><label for="an">Équipe A</label><input id="an" value="${esc(d.teamA.name)}"><input id="ac" type="color" value="${color(d.teamA.color)}" style="margin-top:6px;height:44px;padding:4px"></div><div><label for="bn">Équipe B</label><input id="bn" value="${esc(d.teamB.name)}"><input id="bc" type="color" value="${color(d.teamB.color)}" style="margin-top:6px;height:44px;padding:4px"></div></div>
-    <label for="addsong">Ajouter un morceau (suggestions pendant la frappe)</label><div class="row"><input id="addsong" data-ac="asugg" maxlength="80" placeholder="Titre ou artiste" autocomplete="off"><button type="button" id="addbtn">Ajouter</button></div><div id="asugg" class="sugg" role="listbox"></div>
-    <label for="songs">Morceaux proposés par les équipes (un par ligne)</label><textarea id="songs">${esc(arr(d.songs).join("\n"))}</textarea>
-    <label for="styles">Styles (un par ligne)</label><textarea id="styles">${esc(arr(d.styles).join("\n"))}</textarea>
-    <label for="conds">Conditions spéciales (une par ligne)</label><textarea id="conds" style="min-height:110px">${esc(arr(d.conditions).join("\n"))}</textarea>
-    <div class="teams"><div><label for="ns">Morceaux au vote</label><input id="ns" type="number" min="2" max="6" value="${esc(d.nSongs)}"></div><div><label for="nst">Styles au vote</label><input id="nst" type="number" min="2" max="8" value="${esc(d.nStyles)}"></div></div>
-    <label for="preps">Temps de préparation possibles, en minutes (tirés au sort)</label><input id="preps" value="${esc(arr(d.preps).join(", "))}">
-    <label class="row" style="color:var(--ink)"><input type="checkbox" id="allow" style="width:auto" ${d.allowProposals?"checked":""}> Le public peut proposer des morceaux</label>
-    <label class="row" style="color:var(--ink);margin-top:0"><input type="checkbox" id="pct" style="width:auto" ${d.showPct?"checked":""}> Montrer le détail des votes au résultat</label>
-    <label for="newpin">Code organisateur</label><input id="newpin" value="${esc(d.pin)}" autocomplete="off">
-    <button class="primary">Enregistrer les paramètres</button>
-    <div style="border-top:1px solid var(--line);padding-top:12px;margin-top:6px"><button type="button" data-act="reset" id="resetbtn">Remettre la soirée à zéro</button><p class="mute" style="font-size:14px;margin:6px 0 0">Efface manches, votes, chaussettes et propositions. Les paramètres restent.</p></div>
-  </form></div>`;
-  drawQR($("#qr"),baseUrl());tick();
+/* ---------- Déroulé automatique ---------- */
+const setState=s=>store.set("state",JSON.parse(JSON.stringify(s)));
+const avoidPlayed=()=>{const played=arr(S.played);const pool=C.songs.filter(s=>!played.includes(s));return pool.length>=N_OPTIONS?pool:C.songs};
+function step(a){
+  const r=Object.assign({},round()||{});const s=Object.assign({},S);const now=store.now();
+  if(a==="start"){if(r.song&&!arr(s.played).includes(r.song))s.played=arr(s.played).concat([r.song]);
+    s.round={id:"r"+Date.now().toString(36),n:(Number(r.n)||0)+1,songOptions:shuffle(avoidPlayed()).slice(0,N_OPTIONS),styleOptions:shuffle(C.styles).slice(0,N_OPTIONS)};
+    s.phase="vote";s.endsAt=now+C.voteSec*1000}
+  else if(a==="skip"||a==="auto"){
+    if(s.phase==="vote"){r.song=winnerOf("morceau",arr(r.songOptions));r.style=winnerOf("style",arr(r.styleOptions));r.condition=pick(C.conditions);s.round=r;s.phase="prepa";s.endsAt=now+C.prepMin*60000}
+    else if(s.phase==="prepa"){s.phase="live";s.endsAt=null}
+    else if(s.phase==="final"){const{tot}=tally("equipe",["a","b"]);r.winner=tot?winnerOf("equipe",["a","b"]):null;s.round=r;s.phase="resultat";s.endsAt=null}
+    else return}
+  else if(a==="final"){if(s.phase!=="live")return;s.phase="final";s.endsAt=now+C.finalSec*1000}
+  setState(s);
 }
+let advancedFor=null;
+function tick(){
+  document.querySelectorAll("[data-timer]").forEach(e=>e.textContent=fmt(left()));
+  // seul l'écran de scène fait avancer la manche quand le minuteur arrive à zéro
+  if(view()==="ecran"&&S.endsAt&&left()<=0&&advancedFor!==S.endsAt){advancedFor=S.endsAt;step("auto")}
+}
+setInterval(tick,500);
 
-/* ---------- Actions de la régie ---------- */
-function newRound(){const prev=round();const played=arr(S.played);
-  const pool=C.songs.filter(s=>!played.includes(s));const songs=(pool.length>=2?pool:C.songs);
-  return{id:"r"+Date.now().toString(36),n:prev?Number(prev.n)+1:1,songOptions:shuffle(songs).slice(0,Number(C.nSongs)||3),styleOptions:shuffle(C.styles).slice(0,Number(C.nStyles)||4)}}
-const setState=s=>store.set("state",s);
-function act(a){
-  const r=Object.assign({},round()||{});const s=Object.assign({},S);
-  if(a==="new"){if(C.songs.length<2||C.styles.length<2)return toast("Il faut au moins 2 morceaux et 2 styles");s.round=newRound();s.phase="vote-morceau"}
-  else if(a==="redrawSongs"){const n=newRound();r.songOptions=n.songOptions;s.round=r;store.set(`votes/${r.id}/morceau`,null)}
-  else if(a==="redrawStyles"){r.styleOptions=shuffle(C.styles).slice(0,Number(C.nStyles)||4);s.round=r;store.set(`votes/${r.id}/style`,null)}
-  else if(a==="closeSong"){r.song=winnerOf("morceau",arr(r.songOptions));s.round=r;s.phase="vote-style"}
-  else if(a==="closeStyle"||a==="closeTheme"){if(a==="closeTheme")r.song=winnerOf("morceau",arr(r.songOptions));
-    {const c=combos().find(x=>x.song===r.song);r.style=c&&c.top.length?pick(c.top):winnerOf("style",arr(r.styleOptions))}r.condition=pick(C.conditions.length?C.conditions:["Aucune condition spéciale"]);r.prep=Number(pick(C.preps.length?C.preps:[5]))||5;r.prepEnd=store.now()+r.prep*60000;s.round=r;s.phase="prepa"}
-  else if(a==="redrawCond"){const o=C.conditions.filter(c=>c!==r.condition);r.condition=pick(o.length?o:C.conditions);s.round=r}
-  else if(a==="plus1"){r.prepEnd=Math.max(Number(r.prepEnd)||0,store.now())+60000;s.round=r}
-  else if(a==="perform")s.phase="prestation";
-  else if(a==="openTeam")s.phase="vote-equipe";
-  else if(a==="result"){const{tot}=tally("equipe",["a","b"]);r.winner=tot?winnerOf("equipe",["a","b"]):null;s.round=r;s.phase="resultat"}
-  else if(a==="end"){s.played=arr(S.played).concat(r.song?[r.song]:[]);s.phase="attente"}
-  else if(a==="back"){const i=PHASES.findIndex(p=>p[0]===s.phase);if(i>1)s.phase=PHASES[i-1][0];else s.phase="attente"}
-  else if(a==="reset"){const b=$("#resetbtn");if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Cliquer encore pour confirmer";b.classList.add("primary");return}
-    store.set("votes",null);store.set("socks",null);store.set("proposals",null);setState({phase:"attente"});return toast("Soirée remise à zéro")}
-  setState(JSON.parse(JSON.stringify(s)));
-}
-function addSong(){const i=$("#addsong"),ta=$("#songs");const v=i.value.trim();if(!v)return;ta.value=(ta.value.trim()?ta.value.trim()+"\n":"")+v;i.value="";ta.dispatchEvent(new Event("input",{bubbles:true}));toast("Ajouté : pensez à enregistrer")}
 function saveSettings(){const lines=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);
   const c={teamA:{name:$("#an").value.trim()||"Équipe A",color:$("#ac").value},teamB:{name:$("#bn").value.trim()||"Équipe B",color:$("#bc").value},
-    songs:lines("#songs"),styles:lines("#styles"),conditions:lines("#conds"),
-    nSongs:Math.min(6,Math.max(2,parseInt($("#ns").value)||3)),nStyles:Math.min(8,Math.max(2,parseInt($("#nst").value)||4)),
-    preps:$("#preps").value.split(/[,; ]+/).map(Number).filter(n=>n>0&&n<60),allowProposals:$("#allow").checked,showPct:$("#pct").checked,pin:$("#newpin").value.trim()||"1234"};
-  if(!c.preps.length)c.preps=[5];
-  sessionStorage.setItem("battle-pin",c.pin);draft=null;store.set("config",c);toast("Paramètres enregistrés")}
+    voteSec:num($("#vs").value,120,15,900),prepMin:num($("#pm").value,5,0.5,30),finalSec:num($("#fs").value,60,15,600),showPct:$("#pct").checked,
+    songs:lines("#songs"),styles:lines("#styles"),conditions:lines("#conds")};
+  if(c.songs.length<N_OPTIONS||c.styles.length<N_OPTIONS)return toast(`Il faut au moins ${N_OPTIONS} morceaux et ${N_OPTIONS} styles`);
+  if(!c.conditions.length)c.conditions=["Aucune condition spéciale"];
+  showSet=false;store.set("config",c);toast("Réglages enregistrés")}
 
-/* ---------- QR code, minuteur, chaussettes ---------- */
+/* ---------- QR code, chaussettes ---------- */
 function drawQR(el,url){if(!el)return;if(!window.QRCode){el.innerHTML=`<p style="font-size:13px;overflow-wrap:anywhere">${esc(url)}</p>`;return}
   el.innerHTML="";new QRCode(el,{text:url,width:512,height:512,colorDark:"#1a1208",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}
-function tick(){document.querySelectorAll("[data-end]").forEach(e=>{const ms=Number(e.dataset.end)-store.now();const t=Math.max(0,Math.ceil(ms/1000));e.textContent=ms<=0?"C'est l'heure !":`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`})}
-setInterval(tick,500);
 const seen=new Set();let firstSocks=true;
 function flySocks(){const r=round();const all=r?((T.socks||{})[r.id])||{}:{};const box=$("#socks");
   Object.keys(all).forEach(k=>{if(seen.has(k))return;seen.add(k);if(firstSocks||view()!=="ecran")return;
@@ -341,81 +313,28 @@ function flySocks(){const r=round();const all=r?((T.socks||{})[r.id])||{}:{};con
     d.innerHTML='<svg viewBox="0 0 64 64" width="100%"><use href="#sock"/></svg>';box.appendChild(d);setTimeout(()=>d.remove(),3200)});firstSocks=false}
 function throwSock(){const r=round();const last=Number(ls("battle-sock")||0);
   if(Date.now()-last<15000){toast("Patience, votre chaussette est encore en l'air");return}
-  ls("battle-sock",String(Date.now()));
-  store.push(`socks/${r?r.id:"avant"}`,{t:Date.now()});toast("Chaussette lancée !")}
-
-/* ---------- Suggestions de titres pendant la frappe ----------
-   1) morceaux déjà dans la liste, 2) Deezer, 3) iTunes, 4) liste de secours embarquée */
-const LOCAL_SONGS=[...new Set("Smells Like Teen Spirit|Nirvana;Come As You Are|Nirvana;Billie Jean|Michael Jackson;Thriller|Michael Jackson;Beat It|Michael Jackson;Seven Nation Army|The White Stripes;Get Lucky|Daft Punk;One More Time|Daft Punk;Bohemian Rhapsody|Queen;We Will Rock You|Queen;Don't Stop Me Now|Queen;Another One Bites the Dust|Queen;La Bohème|Charles Aznavour;Emmenez-moi|Charles Aznavour;Superstition|Stevie Wonder;Isn't She Lovely|Stevie Wonder;Wonderwall|Oasis;Toxic|Britney Spears;...Baby One More Time|Britney Spears;Les Champs-Élysées|Joe Dassin;L'été indien|Joe Dassin;Hotel California|Eagles;Africa|Toto;Hey Jude|The Beatles;Let It Be|The Beatles;Yesterday|The Beatles;Come Together|The Beatles;(I Can't Get No) Satisfaction|The Rolling Stones;Paint It Black|The Rolling Stones;Imagine|John Lennon;Like a Rolling Stone|Bob Dylan;Knockin' on Heaven's Door|Bob Dylan;Purple Rain|Prince;Kiss|Prince;Sweet Child O' Mine|Guns N' Roses;Back in Black|AC/DC;Highway to Hell|AC/DC;Stairway to Heaven|Led Zeppelin;Whole Lotta Love|Led Zeppelin;Smoke on the Water|Deep Purple;Wish You Were Here|Pink Floyd;Another Brick in the Wall|Pink Floyd;Comfortably Numb|Pink Floyd;Losing My Religion|R.E.M.;Creep|Radiohead;Karma Police|Radiohead;Zombie|The Cranberries;Sunday Bloody Sunday|U2;With or Without You|U2;Every Breath You Take|The Police;Roxanne|The Police;Sweet Dreams (Are Made of This)|Eurythmics;Take On Me|a-ha;Don't You (Forget About Me)|Simple Minds;Girls Just Want to Have Fun|Cyndi Lauper;Like a Prayer|Madonna;Material Girl|Madonna;I Will Survive|Gloria Gaynor;Stayin' Alive|Bee Gees;Le Freak|Chic;September|Earth, Wind & Fire;Dancing Queen|ABBA;Mamma Mia|ABBA;Gimme! Gimme! Gimme!|ABBA;Respect|Aretha Franklin;What a Wonderful World|Louis Armstrong;Fly Me to the Moon|Frank Sinatra;My Way|Frank Sinatra;Feeling Good|Nina Simone;Hit the Road Jack|Ray Charles;Georgia on My Mind|Ray Charles;Johnny B. Goode|Chuck Berry;Jailhouse Rock|Elvis Presley;Can't Help Falling in Love|Elvis Presley;Stand by Me|Ben E. King;(Sittin' On) The Dock of the Bay|Otis Redding;I Feel Good|James Brown;Sex Machine|James Brown;Ain't No Mountain High Enough|Marvin Gaye & Tammi Terrell;Let's Stay Together|Al Green;No Woman, No Cry|Bob Marley;Could You Be Loved|Bob Marley;Redemption Song|Bob Marley;Three Little Birds|Bob Marley;Is This Love|Bob Marley;Englishman in New York|Sting;Shape of You|Ed Sheeran;Perfect|Ed Sheeran;Rolling in the Deep|Adele;Someone Like You|Adele;Hello|Adele;Uptown Funk|Mark Ronson ft. Bruno Mars;Happy|Pharrell Williams;Crazy in Love|Beyoncé;Single Ladies|Beyoncé;Umbrella|Rihanna;Bad Romance|Lady Gaga;Poker Face|Lady Gaga;Viva la Vida|Coldplay;Yellow|Coldplay;The Scientist|Coldplay;Fix You|Coldplay;Mr. Brightside|The Killers;Use Somebody|Kings of Leon;Californication|Red Hot Chili Peppers;Under the Bridge|Red Hot Chili Peppers;Can't Stop|Red Hot Chili Peppers;Feel Good Inc.|Gorillaz;Clint Eastwood|Gorillaz;Blinding Lights|The Weeknd;Rolling Stone|The Weeknd;Bad Guy|Billie Eilish;Lose Yourself|Eminem;Without Me|Eminem;Hey Ya!|OutKast;Crazy|Gnarls Barkley;Seven Days|Craig David;Tainted Love|Soft Cell;Enjoy the Silence|Depeche Mode;Personal Jesus|Depeche Mode;Just Can't Get Enough|Depeche Mode;Boys Don't Cry|The Cure;Friday I'm in Love|The Cure;Should I Stay or Should I Go|The Clash;London Calling|The Clash;Blitzkrieg Bop|Ramones;Basket Case|Green Day;Boulevard of Broken Dreams|Green Day;All the Small Things|Blink-182;Killing in the Name|Rage Against the Machine;Enter Sandman|Metallica;Nothing Else Matters|Metallica;Master of Puppets|Metallica;Paranoid|Black Sabbath;Livin' on a Prayer|Bon Jovi;It's My Life|Bon Jovi;Eye of the Tiger|Survivor;Final Countdown|Europe;Jump|Van Halen;You Shook Me All Night Long|AC/DC;Born to Run|Bruce Springsteen;Born in the U.S.A.|Bruce Springsteen;Hallelujah|Leonard Cohen;Space Oddity|David Bowie;Heroes|David Bowie;Let's Dance|David Bowie;Rocket Man|Elton John;Your Song|Elton John;I'm Still Standing|Elton John;Sultans of Swing|Dire Straits;Money for Nothing|Dire Straits;Walk of Life|Dire Straits;Psycho Killer|Talking Heads;Billie Jean|Michael Jackson;La Vie en rose|Édith Piaf;Non, je ne regrette rien|Édith Piaf;Ne me quitte pas|Jacques Brel;Amsterdam|Jacques Brel;La Javanaise|Serge Gainsbourg;Je t'aime… moi non plus|Serge Gainsbourg;Comme d'habitude|Claude François;Alexandrie Alexandra|Claude François;Le Sud|Nino Ferrer;Les Cornichons|Nino Ferrer;Aux Champs-Élysées|Joe Dassin;Allumer le feu|Johnny Hallyday;Que je t'aime|Johnny Hallyday;Le Pénitencier|Johnny Hallyday;Foule sentimentale|Alain Souchon;Ultra Moderne Solitude|Alain Souchon;Le Chanteur|Daniel Balavoine;L'Aziza|Daniel Balavoine;Mistral gagnant|Renaud;Laisse béton|Renaud;Les Lacs du Connemara|Michel Sardou;La Maladie d'amour|Michel Sardou;Je vais t'aimer|Michel Sardou;Femme libérée|Cookie Dingler;Ella, elle l'a|France Gall;Résiste|France Gall;Il jouait du piano debout|France Gall;Quand la musique est bonne|Jean-Jacques Goldman;Envole-moi|Jean-Jacques Goldman;Je te donne|Jean-Jacques Goldman;Je marche seul|Jean-Jacques Goldman;Tombé pour la France|Étienne Daho;Week-end à Rome|Étienne Daho;Désenchantée|Mylène Farmer;Libertine|Mylène Farmer;L'Aventurier|Indochine;J'ai demandé à la lune|Indochine;3e sexe|Indochine;Un autre monde|Téléphone;Ça (c'est vraiment toi)|Téléphone;New York avec toi|Téléphone;Cendrillon|Téléphone;Hexagone|Renaud;Les Démons de minuit|Images;Partenaire particulier|Partenaire Particulier;Voyage voyage|Desireless;Joe le taxi|Vanessa Paradis;Tous les garçons et les filles|Françoise Hardy;Le Poinçonneur des Lilas|Serge Gainsbourg;La Montagne|Jean Ferrat;Le Lion est mort ce soir|Pow Wow;Alors on danse|Stromae;Papaoutai|Stromae;Formidable|Stromae;Santé|Stromae;Dernière danse|Indila;Tourner dans le vide|Indila;Je veux|Zaz;Les Copains d'abord|Georges Brassens;Le Gorille|Georges Brassens;La Mauvaise Réputation|Georges Brassens;Bella ciao|Traditionnel;Tchiki boum|Niagara;Ces soirées-là|Yannick;Andalouse|Kendji Girac;Bella|Maître Gims;Sapés comme jamais|Maître Gims;Djadja|Aya Nakamura;Tout oublier|Angèle;Balance ton quoi|Angèle;Ta reine|Angèle;Lettre à France|Michel Polnareff;On ira tous au paradis|Michel Polnareff;Le Bal des Laze|Michel Polnareff;Les Vieux Mariés|Michel Sardou;Pour un flirt|Michel Delpech;Le Téléfon|Nino Ferrer;Mourir sur scène|Dalida;Gigi l'amoroso|Dalida;Paroles, paroles|Dalida & Alain Delon;Sous le vent|Garou & Céline Dion;Pour que tu m'aimes encore|Céline Dion;My Heart Will Go On|Céline Dion;I Gotta Feeling|The Black Eyed Peas;Despacito|Luis Fonsi;La Bamba|Ritchie Valens;Guantanamera|Traditionnel;Oye como va|Santana;Smooth|Santana;Take Five|Dave Brubeck;Summertime|George Gershwin;So What|Miles Davis;Sing, Sing, Sing|Benny Goodman;The Girl from Ipanema|Stan Getz & João Gilberto;Mas que nada|Sergio Mendes;Clocks|Coldplay;Valerie|Amy Winehouse;Rehab|Amy Winehouse;Back to Black|Amy Winehouse;Seven Nation Army|The White Stripes;Sweet Home Alabama|Lynyrd Skynyrd;Proud Mary|Creedence Clearwater Revival;Have You Ever Seen the Rain|Creedence Clearwater Revival;Jolene|Dolly Parton;9 to 5|Dolly Parton;Ring of Fire|Johnny Cash;Take Me Home, Country Roads|John Denver;The Sound of Silence|Simon & Garfunkel;Mrs. Robinson|Simon & Garfunkel;California Dreamin'|The Mamas & the Papas;House of the Rising Sun|The Animals;Light My Fire|The Doors;Riders on the Storm|The Doors;Purple Haze|Jimi Hendrix;All Along the Watchtower|Jimi Hendrix;White Rabbit|Jefferson Airplane;Gangsta's Paradise|Coolio;Smells Like Teen Spirit|Nirvana;Wannabe|Spice Girls;Barbie Girl|Aqua;Macarena|Los del Río;Mambo No. 5|Lou Bega;Freed from Desire|Gala;Rhythm Is a Dancer|Snap!;What Is Love|Haddaway;Blue (Da Ba Dee)|Eiffel 65;Around the World|Daft Punk;Music Sounds Better with You|Stardust;Lady (Hear Me Tonight)|Modjo;Sunny|Boney M.;Rasputin|Boney M.;Daddy Cool|Boney M.;Y.M.C.A.|Village People;Celebration|Kool & the Gang;Get Down on It|Kool & the Gang;Superfreak|Rick James;Thinking Out Loud|Ed Sheeran;Somebody That I Used to Know|Gotye;Pumped Up Kicks|Foster the People;Seven Nation Army|The White Stripes;Take Me to Church|Hozier;Shallow|Lady Gaga & Bradley Cooper;Levitating|Dua Lipa;Don't Start Now|Dua Lipa;As It Was|Harry Styles;Flowers|Miley Cyrus;Dance Monkey|Tones and I".split(";"))].map(x=>{const[t,a]=x.split("|");return{t,a}});
-const norm=v=>String(v).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-function jsonp(url,cb){const name="jp"+uid();const sc=document.createElement("script");let done=false;
-  const fin=d=>{if(done)return;done=true;clearTimeout(tm);try{delete window[name]}catch(e){window[name]=undefined}sc.remove();cb(d)};
-  const tm=setTimeout(()=>fin(null),3500);window[name]=fin;sc.onerror=()=>fin(null);sc.src=url+"&callback="+name;document.head.appendChild(sc)}
-const remote=(q,cb)=>{const e=encodeURIComponent(q);
-  jsonp(`https://api.deezer.com/search/track?q=${e}&limit=8&output=jsonp`,d=>{const l=d&&Array.isArray(d.data)?d.data.map(x=>({t:x.title_short||x.title,a:x.artist&&x.artist.name})):[];
-    if(l.length)return cb(l);
-    jsonp(`https://itunes.apple.com/search?term=${e}&entity=song&limit=8&country=FR`,d2=>cb(d2&&Array.isArray(d2.results)?d2.results.map(x=>({t:x.trackName,a:x.artistName})):[]))})};
-function localMatch(q){const w=norm(q).split(" ");const hit=s=>{const n=norm(s.t+" "+(s.a||""));return w.every(x=>n.includes(x))};
-  const mine=C.songs.map(x=>{const i=x.lastIndexOf(" – ");return i>0?{t:x.slice(0,i),a:x.slice(i+3),mine:1}:{t:x,a:"",mine:1}}).filter(hit);
-  return mine.concat(LOCAL_SONGS.filter(hit)).slice(0,6)}
-const label=s=>s.a?`${s.t} – ${s.a}`:s.t;
-let acTimer,acSeq=0;
-function suggest(input){const box=document.getElementById(input.dataset.ac);if(!box)return;const q=input.value.trim();clearTimeout(acTimer);
-  if(q.length<2){box.innerHTML="";return}
-  const show=list=>{const seen=new Set();list=list.filter(s=>s&&s.t&&!seen.has(norm(label(s)))&&seen.add(norm(label(s)))).slice(0,7);
-    box.innerHTML=list.map(s=>`<button type="button" data-pick="${esc(label(s).slice(0,80))}" data-for="${esc(input.id)}"><span>${esc(s.t)}</span>${s.a?`<small>${esc(s.a)}</small>`:""}</button>`).join("")};
-  const loc=localMatch(q);show(loc);const my=++acSeq;
-  acTimer=setTimeout(()=>remote(q,l=>{if(my!==acSeq)return;show(loc.filter(s=>s.mine).concat(l,loc))}),280)}
-document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.ac)suggest(e.target)});
-document.addEventListener("keydown",e=>{const i=e.target;if(!i.dataset||!i.dataset.ac)return;const box=document.getElementById(i.dataset.ac);const bs=box?[...box.querySelectorAll("button")]:[];
-  if(i.id==="addsong"&&e.key==="Enter"&&!bs.some(b=>b.classList.contains("hi"))){e.preventDefault();if(box)box.innerHTML="";return addSong()}
-  if(!bs.length)return;
-  let k=bs.findIndex(b=>b.classList.contains("hi"));
-  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();k=e.key==="ArrowDown"?(k+1)%bs.length:(k<=0?bs.length-1:k-1);bs.forEach((b,j)=>b.classList.toggle("hi",j===k))}
-  else if(e.key==="Enter"&&k>=0){e.preventDefault();bs[k].click()}else if(e.key==="Escape")box.innerHTML=""});
-function proposeForm(){return `<form id="propose" class="card" style="margin-top:18px"><label for="ptitle" style="margin-top:0">Proposer un morceau</label><div class="row"><input id="ptitle" data-ac="psugg" maxlength="80" placeholder="Tapez un titre ou un artiste" autocomplete="off"><button class="primary">Envoyer</button></div><div id="psugg" class="sugg" role="listbox"></div><div class="thanks" id="pthanks"></div></form>`}
+  ls("battle-sock",String(Date.now()));store.push(`socks/${r?r.id:"avant"}`,{t:Date.now()});toast("Chaussette lancée !")}
 
 /* ---------- Événements ---------- */
-document.addEventListener("click",e=>{const b=e.target.closest("button,[data-copy]");if(!b)return;
-  if(b.dataset.pick){const i=document.getElementById(b.dataset.for);if(i){i.value=b.dataset.pick;if(i.id==="addsong"){addSong();}else i.focus()}b.parentElement.innerHTML="";return}
-  if(b.id==="addbtn"){e.preventDefault();return addSong()}
-  if(b.dataset.vote){const r=round();if(!r)return;const k=b.dataset.vote;const open={morceau:["vote-morceau"],style:["vote-morceau","vote-style"],equipe:["vote-equipe"]}[k]||[];
-    if(!open.includes(S.phase))return toast("Ce vote est fermé");
-    if(k==="style"&&S.phase==="vote-morceau"&&!votesOf("morceau")[voter])return toast("Choisissez d'abord un morceau");store.set(`votes/${r.id}/${k}/${voter}`,b.dataset.val);
-    if(k==="morceau"&&!votesOf("morceau")[voter])setTimeout(()=>{const sb=$("#stylebox");if(sb)sb.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})},80);return}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.vote){const r=round();if(!r)return;const k=b.dataset.vote;const open={morceau:"vote",style:"vote",equipe:"final"}[k];
+    if(S.phase!==open||left()<=0)return toast("Ce vote est fermé");store.set(`votes/${r.id}/${k}/${voter}`,b.dataset.val);return}
   if(b.id==="sock")return throwSock();
-  if(b.dataset.act){e.preventDefault();return act(b.dataset.act)}
-  if(b.dataset.acc){const p=(T.proposals||{})[b.dataset.acc];if(p&&p.title){store.set("config/songs",C.songs.concat([String(p.title).slice(0,80)]));store.set("proposals/"+b.dataset.acc,null);toast("Ajouté à la liste")}return}
-  if(b.dataset.del){store.set("proposals/"+b.dataset.del,null);return}
-  if(b.dataset.copy){navigator.clipboard?.writeText(b.dataset.copy).then(()=>toast("Lien copié"),()=>toast("Copie impossible : sélectionnez le lien"))}
+  const a=b.dataset.act;if(!a)return;e.preventDefault();
+  if(a==="settings"){showSet=true;return render()}
+  if(a==="closeset"){showSet=false;return render()}
+  if(a==="reset"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Cliquer encore pour confirmer";b.classList.add("primary");return}
+    store.set("votes",null);store.set("socks",null);showSet=false;setState({phase:"attente"});return toast("Soirée remise à zéro")}
+  step(a);
 });
-document.addEventListener("submit",e=>{e.preventDefault();
-  if(e.target.id==="gate"){const v=$("#pin").value.trim();if(v===String(C.pin)){sessionStorage.setItem("battle-pin",v);unlocked=true;render()}else toast("Code incorrect")}
-  if(e.target.id==="settings")saveSettings();
-  if(e.target.id==="propose"){const t=$("#ptitle").value.trim().slice(0,80);if(!t)return;const n=Number(ls("battle-props")||0);if(n>=3)return toast("3 propositions maximum par personne");
-    ls("battle-props",String(n+1));store.push("proposals",{title:t,t:Date.now()});$("#ptitle").value="";$("#pthanks").textContent="Merci ! Les organisateurs regardent votre proposition."}
-});
-// garder les paramètres en cours de saisie quand une mise à jour arrive
-document.addEventListener("input",e=>{if(e.target.closest("#settings")&&!draft){draft=JSON.parse(JSON.stringify(C))}
-  if(e.target.closest("#settings")&&draft){const f=e.target.closest("#settings");draft.teamA={name:f.querySelector("#an").value,color:f.querySelector("#ac").value};draft.teamB={name:f.querySelector("#bn").value,color:f.querySelector("#bc").value};
-    draft.songs=f.querySelector("#songs").value.split("\n");draft.styles=f.querySelector("#styles").value.split("\n");draft.conditions=f.querySelector("#conds").value.split("\n");
-    draft.nSongs=f.querySelector("#ns").value;draft.nStyles=f.querySelector("#nst").value;draft.preps=f.querySelector("#preps").value.split(",");draft.allowProposals=f.querySelector("#allow").checked;draft.showPct=f.querySelector("#pct").checked;draft.pin=f.querySelector("#newpin").value}});
+document.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="settings")saveSettings()});
 
 function render(){
   document.documentElement.style.setProperty("--a",color(C.teamA.color));document.documentElement.style.setProperty("--b",color(C.teamB.color));
-  const v=view();
-  const f=document.activeElement;const id=f&&f.id;const pos=f&&f.selectionStart;
-  const keep={};document.querySelectorAll("#app input[id]:not([type=checkbox]):not([type=color]):not([type=number])").forEach(i=>{if(i.value)keep[i.id]=i.value});
-  const sug={};document.querySelectorAll("#app .sugg[id]").forEach(x=>sug[x.id]=x.innerHTML);
-  const scroll=scrollY;
-  if(v!=="public")lastPub=null;
-  if(v==="regie")renderRegie();else if(v==="ecran")renderScreen();else if(!renderPublic())return;
-  Object.entries(keep).forEach(([k,val])=>{const n=document.getElementById(k);if(n&&n.tagName==="INPUT"&&n.type!=="password")n.value=val});
-  Object.entries(sug).forEach(([k,h])=>{const n=document.getElementById(k);if(n)n.innerHTML=h});
-  if(id){const n=document.getElementById(id);if(n){n.focus({preventScroll:true});try{if(pos!=null)n.setSelectionRange(pos,pos)}catch(e){}}}
-  if(Math.abs(scrollY-scroll)>2)scrollTo(0,scroll);
+  if(view()==="ecran"){if(showSet&&$("#settings"))return;lastPub=null;renderScreen()}
+  else renderPublic();
 }
-addEventListener("hashchange",render);
+addEventListener("hashchange",()=>{lastPub=null;render()});
 store.sub(t=>{T=t||{};C=cfg(T);S=Object.assign({phase:"attente"},T.state||{});
   if(S.round){S.round.songOptions=arr(S.round.songOptions);S.round.styleOptions=arr(S.round.styleOptions)}
   render();flySocks()});
