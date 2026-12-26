@@ -111,6 +111,8 @@ label{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12px
 .set{position:fixed;inset:0;background:rgba(10,7,14,.85);z-index:30;display:grid;place-items:start center;overflow:auto;padding:4vh 16px}
 .set form{width:min(640px,100%);display:grid;gap:4px}
 .later{opacity:.5}
+.vs .pts{display:inline-grid;place-items:center;min-width:1.5em;margin:0 .45em;padding:.05em .3em;border-radius:10px;background:rgba(0,0,0,.28);font-variant-numeric:tabular-nums}
+.tally{display:flex;align-items:baseline;gap:.6em;flex-wrap:wrap;font-family:Anton,Impact,sans-serif;font-size:clamp(24px,3vw,52px);line-height:1.1}.tally b{font-weight:400;color:var(--spot);font-variant-numeric:tabular-nums}
 .gauge{position:relative;display:flex;height:clamp(56px,9vh,120px);border-radius:999px;overflow:hidden;background:#0b0810;border:3px solid #fff;margin:2vh 0 1vh}
 .gauge i{display:block;height:100%;transition:width .8s cubic-bezier(.3,1.4,.5,1)}
 .gauge .ga{background:var(--a)}.gauge .gb{background:var(--b);flex:1}
@@ -213,7 +215,10 @@ const baseUrl=()=>location.href.split("#")[0];
 const left=()=>S.endsAt?Math.max(0,Number(S.endsAt)-store.now()):0;
 const fmt=ms=>{const t=Math.ceil(ms/1000);return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`};
 
-function vsBand(){return `<div class="vs"><div class="t a">${esc(C.teamA.name)}</div><div class="x">VS</div><div class="t b">${esc(C.teamB.name)}</div></div>`}
+const score=()=>{const sc=S.scores||{};return{a:Number(sc.a)||0,b:Number(sc.b)||0}};
+function vsBand(){const sc=score();const has=sc.a+sc.b>0;
+  return `<div class="vs"><div class="t a">${esc(C.teamA.name)}${has?`<span class="pts">${sc.a}</span>`:""}</div><div class="x">VS</div><div class="t b">${has?`<span class="pts">${sc.b}</span>`:""}${esc(C.teamB.name)}</div></div>`}
+function scoreLine(){const sc=score();return `<div class="tally"><span style="color:var(--a)">${esc(C.teamA.name)}</span><b>${sc.a} – ${sc.b}</b><span style="color:var(--b)">${esc(C.teamB.name)}</span></div>`}
 function themeCard(r){return `<div class="theme"><div><b>Morceau</b><span>${esc(r.song)}</span></div><div><b>Style</b><span>${esc(r.style)}</span></div>${r.condition?`<div><b>Condition</b><span>${esc(r.condition)}</span></div>`:""}</div>`}
 function bars(kind,options,colors){const{m,tot}=tally(kind,options);return `<div class="bars">${options.map((o,i)=>{const p=tot?Math.round(m[o]*100/tot):0;return `<div class="bar" style="--c:${colors?colors[i]:"#5a4a70"}"><i style="width:${p}%"></i><span>${esc(colors?teamName(o):o)}</span><b>${m[o]} vote${m[o]>1?"s":""}</b></div>`}).join("")}</div>`}
 const timer=(cls="")=>S.endsAt?`<div class="timer ${cls}" data-timer>${fmt(left())}</div>`:"";
@@ -223,7 +228,7 @@ function resultBlock(){const r=round();if(!r)return"";const opts=["a","b"];const
   if(!tot)return `<h2>Pas de vote pour cette manche</h2>`;
   const w=r.winner||winnerOf("live",opts);const tie=m.a===m.b;
   const head=tie?`<div class="winner" style="background:linear-gradient(90deg,${color(C.teamA.color)} 50%,${color(C.teamB.color)} 50%)">Égalité parfaite !</div>`:`<div class="mute" style="margin-bottom:8px">Le public a préféré</div><div class="winner" style="background:${color(w==="a"?C.teamA.color:C.teamB.color)}">${esc(teamName(w))}</div>`;
-  return head+(C.showPct?`<div style="margin-top:20px">${bars("live",opts,[color(C.teamA.color),color(C.teamB.color)])}</div>`:"")+`<p class="mute" style="margin-top:14px">Ce soir, pas de classement : seulement le plaisir de jouer ensemble.</p>`}
+  return head+(C.showPct?`<div style="margin-top:20px">${bars("live",opts,[color(C.teamA.color),color(C.teamB.color)])}</div>`:"")+`<div class="stage" style="margin-top:24px">Score de la soirée</div>${scoreLine()}`}
 
 /* ---------- Vue PUBLIC (téléphone) ---------- */
 let lastPub=null;
@@ -256,7 +261,7 @@ let showSet=false;
 function renderScreen(){
   const r=round();const ph=S.phase;let h="",ctl="";
   const next=r?Number(r.n)+1:1;
-  if(ph==="attente"||!r){h=`<div class="stage">Scannez le QR code avec votre téléphone</div><h2>Vous choisissez le morceau, le style, et la jauge désigne votre prestation préférée</h2>`;ctl=`<button class="primary" data-act="start">Lancer la manche ${next}</button>`}
+  if(ph==="attente"||!r){h=`<div class="stage">Scannez le QR code avec votre téléphone</div><h2>Vous choisissez le morceau, le style, et la jauge désigne votre prestation préférée</h2>${score().a+score().b?`<div class="stage" style="margin-top:2vh">Score de la soirée</div>${scoreLine()}`:""}`;ctl=`<button class="primary" data-act="start">Lancer la manche ${next}</button>`}
   else if(ph==="vote"){h=`<div class="stage">Manche ${esc(r.n)} · Votez sur votre téléphone</div>${timer()}<div class="duo"><div><h3>Quel morceau ?</h3>${bars("morceau",arr(r.songOptions))}</div><div><h3>Quel style ?</h3>${bars("style",arr(r.styleOptions))}</div></div>`;ctl=`<button class="small" data-act="skip">Clore le vote maintenant</button>`}
   else if(ph==="prepa"){h=`<div class="stage">Manche ${esc(r.n)} · Préparation en coulisses</div>${timer("huge")}${themeCard(r)}`;ctl=`<button class="small" data-act="skip">Commencer le live maintenant</button>`}
   else if(ph==="live"){h=`<div class="stage">Manche ${esc(r.n)} · Ça joue ! Faites pencher la jauge sur votre téléphone</div>${gauge()}<div style="margin-top:3vh">${themeCard(r)}</div>`;ctl=`<button class="primary" data-act="final">Fin du live : dernière minute de vote</button>`}
@@ -277,7 +282,7 @@ function settingsHtml(){const d=C;return `<div class="set"><form class="card" id
   <label for="styles">Styles (un par ligne, 5 tirés au sort)</label><textarea id="styles">${esc(d.styles.join("\n"))}</textarea>
   <label for="conds">Conditions spéciales (une par ligne)</label><textarea id="conds" style="min-height:110px">${esc(d.conditions.join("\n"))}</textarea></details>
   <div class="row" style="margin-top:12px"><button class="primary">Enregistrer</button><button type="button" data-act="closeset">Fermer</button><span style="flex:1"></span><button type="button" id="resetbtn" data-act="reset">Remettre la soirée à zéro</button></div>
-  <p class="mute" style="font-size:14px;margin:6px 0 0">La remise à zéro efface manches, votes et chaussettes. Les réglages restent.</p></form></div>`}
+  <p class="mute" style="font-size:14px;margin:6px 0 0">La remise à zéro efface manches, votes, chaussettes et score. Les réglages restent.</p></form></div>`}
 
 /* ---------- Déroulé automatique ---------- */
 const setState=s=>store.set("state",JSON.parse(JSON.stringify(s)));
@@ -290,7 +295,8 @@ function step(a){
   else if(a==="skip"||a==="auto"){
     if(s.phase==="vote"){r.song=winnerOf("morceau",arr(r.songOptions));r.style=winnerOf("style",arr(r.styleOptions));r.condition=pick(C.conditions);s.round=r;s.phase="prepa";s.endsAt=now+C.prepMin*60000}
     else if(s.phase==="prepa"){s.phase="live";s.endsAt=null}
-    else if(s.phase==="final"){const{tot}=tally("live",["a","b"]);r.winner=tot?winnerOf("live",["a","b"]):null;s.round=r;s.phase="resultat";s.endsAt=null}
+    else if(s.phase==="final"){const{tot}=tally("live",["a","b"]);const{m}=tally("live",["a","b"]);r.winner=tot&&m.a!==m.b?(m.a>m.b?"a":"b"):null;
+      if(r.winner&&!r.counted){const sc=score();sc[r.winner]++;s.scores=sc;r.counted=true}s.round=r;s.phase="resultat";s.endsAt=null}
     else return}
   else if(a==="final"){if(s.phase!=="live")return;s.phase="final";s.endsAt=now+C.finalSec*1000}
   setState(s);

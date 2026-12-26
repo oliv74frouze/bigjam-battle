@@ -16,13 +16,13 @@ Deux liens seulement :
 3. À zéro, le morceau et le style gagnants tombent, avec une condition spéciale tirée au sort. **Préparation (5 min)** avec minuteur.
 4. À zéro, **live** : les deux groupes jouent. Pendant ce temps, le public touche l'équipe qui lui plaît sur son téléphone (et peut changer d'avis à tout moment) : une **jauge** penche en direct d'une équipe vers l'autre sur l'écran.
 5. À la fin du live, cliquez **Fin du live : dernière minute de vote**. Le public a encore **1 minute** pour faire bouger la jauge.
-6. **Résultat** de la manche, puis **Lancer la manche suivante**.
+6. **Résultat** : l'équipe qui a la jauge de son côté gagne 1 point (rien en cas d'égalité). Le **score de la soirée** s'affiche au résultat et à côté des noms des équipes. Puis **Lancer la manche suivante**.
 
-C'est la jauge finale qui désigne la prestation préférée du public. Les petits boutons « Clore le vote maintenant » / « Commencer le live maintenant » permettent d'abréger un minuteur. Pas de score cumulé ni de classement. « Lancer ma chaussette » marche tout le temps (une toutes les 15 secondes par téléphone).
+C'est la jauge finale qui désigne la prestation préférée du public. Les petits boutons « Clore le vote maintenant » / « Commencer le live maintenant » permettent d'abréger un minuteur. « Lancer ma chaussette » marche tout le temps (une toutes les 15 secondes par téléphone).
 
 ## Réglages (bouton sur l'écran de scène)
 
-Noms et couleurs des équipes, durées (vote, préparation, minute de vote après le live), affichage du détail des votes, listes de morceaux, styles et conditions spéciales, et remise à zéro de la soirée.
+Noms et couleurs des équipes, durées (vote, préparation, minute de vote après le live), affichage du détail des votes, listes de morceaux, styles et conditions spéciales, et remise à zéro de la soirée (manches, votes, chaussettes et score).
 
 ## Où sont les données
 
