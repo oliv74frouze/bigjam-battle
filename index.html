@@ -258,11 +258,13 @@ function renderPublic(){
     <p class="mute" style="font-size:14px">Un morceau et un style. Vous pouvez changer d'avis jusqu'à la fin du vote.</p>`;
   }else if(ph==="prepa"){
     h=`<div class="stage">Manche ${esc(r.n)} · Les musiciens se préparent</div>${timer()}<h2>Le thème est tombé</h2><div class="card">${themeCard(r)}</div>`;
-  }else if(ph==="live"||ph==="final"){
-    const v=myVote("live");const fin=ph==="final";
-    h=`<div class="stage">Manche ${esc(r.n)} · ${fin?"Dernière minute pour voter":"Ça joue !"}</div>${fin?timer():""}<h2>${fin?"C'est le moment de trancher !":"Qui vous plaît en ce moment ?"}</h2><p>Touchez l'équipe que vous préférez pour faire pencher la jauge. Vous pouvez changer d'avis jusqu'à 1 minute après la fin des prestations : la jauge finale désigne la prestation préférée du public.</p>
-    <div class="teams"><button class="paddle a ${v==="a"?"on":v?"dim":""}" data-vote="live" data-val="a" style="min-height:120px">${esc(C.teamA.name)}</button><button class="paddle b ${v==="b"?"on":v?"dim":""}" data-vote="live" data-val="b" style="min-height:120px">${esc(C.teamB.name)}</button></div>
-    ${gauge()}<div class="card" style="margin-top:18px">${themeCard(r)}</div>`;
+  }else if(ph==="live"){
+    h=`<div class="stage">Manche ${esc(r.n)} · Ça joue !</div><h2>Ouvrez grand les oreilles</h2><p>Les deux groupes jouent l'un après l'autre. Le vote s'ouvrira ici à la fin des deux prestations, pendant ${dur(C.finalSec)}.</p><div class="card" style="margin-top:18px">${themeCard(r)}</div>`;
+  }else if(ph==="final"){
+    const v=myVote("live");
+    h=`<div class="stage">Manche ${esc(r.n)} · Vote du public</div>${timer()}<h2>Quelle prestation avez-vous préférée ?</h2><p>Touchez votre équipe : la jauge bouge en direct sur l'écran. Vous pouvez changer d'avis jusqu'à la fin du chrono.</p>
+    <div class="teams"><button class="paddle a ${v==="a"?"on":v?"dim":""}" data-vote="live" data-val="a">${esc(C.teamA.name)}</button><button class="paddle b ${v==="b"?"on":v?"dim":""}" data-vote="live" data-val="b">${esc(C.teamB.name)}</button></div>
+    ${gauge()}`;
   }else if(ph==="resultat"){
     h=`<div class="stage">Manche ${esc(r.n)}</div>${resultBlock()}`;
   }
@@ -280,8 +282,8 @@ function renderScreen(){
   if(ph==="attente"||!r){h=`<div class="stage">${r?"Merci ! Prochaine manche dans un instant":"Bienvenue à la battle !"}</div><h2>Comment ça marche ?</h2>${howTo()}${score().a+score().b?`<div class="stage" style="margin-top:3vh">Score de la soirée</div>${scoreLine()}`:""}`;ctl=`<button class="primary" data-act="start">Lancer la manche ${next}</button>`}
   else if(ph==="vote"){h=`<div class="stage">Manche ${esc(r.n)} · Votez sur votre téléphone</div>${timer()}<div class="duo"><div><h3>Quel morceau ?</h3>${bars("morceau",arr(r.songOptions))}</div><div><h3>Quel style ?</h3>${bars("style",arr(r.styleOptions))}</div></div>`;ctl=`<button class="small" data-act="skip">Clore le vote maintenant</button>`}
   else if(ph==="prepa"){h=`<div class="stage">Manche ${esc(r.n)} · Préparation en coulisses</div>${timer("huge")}${themeCard(r)}`;ctl=`<button class="small" data-act="skip">Commencer le live maintenant</button>`}
-  else if(ph==="live"){h=`<div class="stage">Manche ${esc(r.n)} · Ça joue ! Faites pencher la jauge sur votre téléphone</div>${gauge()}<div style="margin-top:3vh">${themeCard(r)}</div>`;ctl=`<button class="primary" data-act="final">Fin du live : dernière minute de vote</button>`}
-  else if(ph==="final"){h=`<div class="stage">Manche ${esc(r.n)} · Dernière minute pour voter</div>${timer()}${gauge()}<div style="margin-top:3vh">${themeCard(r)}</div>`;ctl=`<button class="small" data-act="skip">Clore le vote maintenant</button>`}
+  else if(ph==="live"){h=`<div class="stage">Manche ${esc(r.n)} · Ça joue !</div>${themeCard(r)}`;ctl=`<button class="primary" data-act="final">Fin des prestations : ouvrir le vote</button>`}
+  else if(ph==="final"){h=`<div class="stage">Manche ${esc(r.n)} · Votez sur votre téléphone</div>${timer()}<h2>Quelle prestation avez-vous préférée ?</h2>${gauge()}<div style="margin-top:3vh">${themeCard(r)}</div>`;ctl=`<button class="small" data-act="skip">Clore le vote maintenant</button>`}
   else if(ph==="resultat"){h=`<div class="stage">Manche ${esc(r.n)}</div>${resultBlock()}<h3 style="font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(22px,2.4vw,40px);margin:4vh 0 1.5vh">Prochaine manche : comment ça marche ?</h3>${howTo()}`;ctl=`<button class="primary" data-act="start">Lancer la manche ${next}</button>`}
   if(ph!=="attente"&&r)ctl+=`<button class="small" data-act="help">Afficher « Comment ça marche ? »</button>`;
   ctl+=`<button class="small" data-act="settings">Réglages</button>`;
@@ -293,20 +295,20 @@ const dur=sec=>sec%60?`${sec} s`:`${sec/60} min`;
 function howTo(){return `<ol class="howto">
   <li><b>Scannez le QR code</b> avec votre téléphone et gardez la page ouverte.</li>
   <li><b>Votez</b> pour 1 morceau et 1 style (${dur(C.voteSec)}).</li>
-  <li>Les musiciens se préparent ${dur(Math.round(C.prepMin*60))}, puis <b>jouent en live</b>.</li>
-  <li>Pendant le live, <b>touchez votre équipe préférée</b> : la jauge penche en direct.</li>
-  <li>Après le live, encore ${dur(C.finalSec)} pour voter : <b>la jauge désigne le gagnant</b> de la manche.</li></ol>
+  <li>Les musiciens se préparent ${dur(Math.round(C.prepMin*60))}, puis <b>les deux groupes jouent</b> l'un après l'autre.</li>
+  <li>Après les deux prestations, <b>${dur(C.finalSec)} pour voter</b> pour votre équipe préférée : la jauge bouge en direct.</li>
+  <li>À la fin du chrono, <b>la jauge désigne le gagnant</b> de la manche.</li></ol>
   <p class="hint">Et à tout moment : lancez votre chaussette !</p>`}
 function hint(ph){return `<p class="hint">${{
   vote:"À vous : sur votre téléphone, choisissez 1 morceau et 1 style avant la fin du chrono.",
-  prepa:"Les musiciens se préparent en coulisses. Gardez votre téléphone : vous voterez pendant le live.",
-  live:"À vous : touchez l'équipe qui vous plaît sur votre téléphone. Vous pouvez changer d'avis à tout moment.",
-  final:"Dernière chance : touchez votre équipe préférée. À zéro, la jauge désigne le gagnant.",
+  prepa:"Les musiciens se préparent en coulisses. Gardez votre téléphone : vous voterez après les prestations.",
+  live:"Écoutez bien les deux groupes : le vote s'ouvrira sur votre téléphone à la fin des prestations.",
+  final:"À vous : touchez votre équipe préférée sur votre téléphone. À zéro, la jauge désigne le gagnant.",
   resultat:"Bravo aux deux groupes ! Gardez la page ouverte pour la manche suivante."}[ph]||""}</p>`}
 function settingsHtml(){const d=C;return `<div class="set"><form class="card" id="settings"><h3>Réglages</h3>
   <div class="teams"><div><label for="an">Équipe A</label><input id="an" value="${esc(d.teamA.name)}"><input id="ac" type="color" value="${color(d.teamA.color)}" style="margin-top:6px;height:44px;padding:4px"></div><div><label for="bn">Équipe B</label><input id="bn" value="${esc(d.teamB.name)}"><input id="bc" type="color" value="${color(d.teamB.color)}" style="margin-top:6px;height:44px;padding:4px"></div></div>
   <div class="teams"><div><label for="vs">Vote du morceau (secondes)</label><input id="vs" type="number" min="15" max="900" value="${esc(d.voteSec)}"></div><div><label for="pm">Préparation (minutes)</label><input id="pm" type="number" min="0.5" max="30" step="0.5" value="${esc(d.prepMin)}"></div></div>
-  <label for="fs">Vote après la fin du live (secondes)</label><input id="fs" type="number" min="15" max="600" value="${esc(d.finalSec)}">
+  <label for="fs">Vote après les prestations (secondes)</label><input id="fs" type="number" min="15" max="600" value="${esc(d.finalSec)}">
   <label class="row" style="color:var(--ink)"><input type="checkbox" id="pct" style="width:auto" ${d.showPct?"checked":""}> Montrer le détail des votes au résultat</label>
   <details><summary style="cursor:pointer;margin:10px 0;font-weight:700">Listes de morceaux, styles et conditions</summary>
   <label for="songs">Morceaux (${d.songs.length}, un par ligne, 5 tirés au sort à chaque manche)</label><textarea id="songs">${esc(d.songs.join("\n"))}</textarea>
@@ -365,8 +367,8 @@ function throwSock(){const r=round();const last=Number(ls("battle-sock")||0);
 
 /* ---------- Événements ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.vote){const r=round();if(!r)return;const k=b.dataset.vote;const open={morceau:["vote"],style:["vote"],live:["live","final"]}[k]||[];
-    if(!open.includes(S.phase)||(S.phase!=="live"&&left()<=0))return toast("Ce vote est fermé");store.set(`votes/${r.id}/${k}/${voter}`,b.dataset.val);return}
+  if(b.dataset.vote){const r=round();if(!r)return;const k=b.dataset.vote;const open={morceau:["vote"],style:["vote"],live:["final"]}[k]||[];
+    if(!open.includes(S.phase)||left()<=0)return toast("Ce vote est fermé");store.set(`votes/${r.id}/${k}/${voter}`,b.dataset.val);return}
   if(b.id==="sock")return throwSock();
   const a=b.dataset.act;if(!a)return;e.preventDefault();
   if(a==="settings"){showSet=true;return render()}
@@ -395,7 +397,7 @@ addEventListener("hashchange",()=>{lastPub=null;trackPresence();render()});
 /* ---------- Mise à jour automatique ----------
    Une icône d'écran d'accueil ou un onglet resté ouvert garde l'ancienne page en mémoire.
    La page compare sa version à version.json et se recharge d'elle-même, sans couper un minuteur en cours. */
-const BUILD="2026-12-26-2";let newBuild=null;
+const BUILD="2026-12-28-1";let newBuild=null;
 function tryReload(){if(!newBuild)return;
   const busy=view()==="ecran"?["vote","prepa","final"].includes(S.phase)&&left()>0:["vote","final"].includes(S.phase)&&!document.hidden;
   if(busy)return;location.replace(baseUrl()+"?v="+encodeURIComponent(newBuild)+location.hash)}
