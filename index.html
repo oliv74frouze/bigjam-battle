@@ -111,6 +111,11 @@ label{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:12px
 .set{position:fixed;inset:0;background:rgba(10,7,14,.85);z-index:30;display:grid;place-items:start center;overflow:auto;padding:4vh 16px}
 .set form{width:min(640px,100%);display:grid;gap:4px}
 .later{opacity:.5}
+.half{border-top:6px solid var(--tc);padding-top:12px;margin-top:24px}.half h2{color:var(--tc)}.half h3{font-size:15px;color:var(--mute);font-family:inherit;font-weight:600;margin:14px 0 8px}
+.half .opt.on{border-color:var(--tc);box-shadow:0 0 0 2px var(--tc) inset}.half .opt .tick{color:var(--tc)}.half .bar i{background:var(--tc)}
+.sc .half{margin-top:0}.sc .half h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(24px,2.6vw,44px);color:var(--tc);margin:0 0 1.5vh}
+.themes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.tcard{border-left:6px solid var(--tc);padding-left:12px}.tname{font-family:Anton,Impact,sans-serif;color:var(--tc);font-size:clamp(20px,2vw,36px)}
+@media(max-width:520px){.themes{grid-template-columns:minmax(0,1fr)}}
 .qr .online{margin-top:10px;padding-top:8px;border-top:2px solid #e5e0d8;font-size:clamp(13px,1.2vw,19px);font-variant-numeric:tabular-nums}
 .howto{margin:0;padding-left:1.4em;display:grid;gap:1.2vh;font-size:clamp(17px,1.9vw,32px);line-height:1.3}.howto li::marker{color:var(--spot);font-family:Anton,Impact,sans-serif}
 .hint{font-size:clamp(17px,1.8vw,30px);font-weight:700;color:var(--spot);margin:2.5vh 0 0;line-height:1.3;max-width:40em}
@@ -154,7 +159,8 @@ const DEFAULT_CONFIG = {
   styles:["Jazz","Reggae","Bossa nova","Métal","Disco","Country","Punk","Musette","Funk","Électro","Baroque","Ska","Gospel","Rap","Flamenco","Berceuse","Tango","Mariachi","Musique d'ascenseur","Western spaghetti","Chanson réaliste","Polka","Valse","Hard rock"],
   conditions:["Aucune condition spéciale","Téléphones et aides visuelles interdits","Tempo imposé : 78 bpm","Sans batterie","Le chant change de voix à chaque couplet","Tout en nuances : interdit de jouer fort","Deux musiciens échangent leurs instruments","Finir par un solo de 30 secondes","Intro a cappella","Tout le morceau en mineur"]
 };
-const N_OPTIONS=5;
+const N_OPTIONS=3; // par groupe
+const TEAMS=["a","b"];
 const PHASES={attente:"Avant la manche",vote:"Vote du public",prepa:"Préparation",live:"En live",final:"Vote final",resultat:"Résultat"};
 
 /* ---------- Petits outils ---------- */
@@ -215,7 +221,7 @@ let T={},C=DEFAULT_CONFIG,S={phase:"attente"};
 const norm=v=>String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 const dedupe=l=>{const seen=new Set();return l.map(x=>String(x).trim()).filter(x=>x&&!seen.has(norm(x))&&seen.add(norm(x)))};
 function cfg(t){const c=Object.assign({},DEFAULT_CONFIG,t.config||{});c.teamA=Object.assign({},DEFAULT_CONFIG.teamA,c.teamA);c.teamB=Object.assign({},DEFAULT_CONFIG.teamB,c.teamB);
-  ["songs","styles","conditions"].forEach(k=>{c[k]=dedupe(arr(c[k]));if(c[k].length<N_OPTIONS)c[k]=DEFAULT_CONFIG[k]});
+  ["songs","styles","conditions"].forEach(k=>{c[k]=dedupe(arr(c[k]));if(c[k].length<2*N_OPTIONS)c[k]=DEFAULT_CONFIG[k]});
   // une liste enregistrée avec une ancienne version est complétée par la grande liste par défaut
   if(Number(c.songsV)!==2)c.songs=dedupe(DEFAULT_CONFIG.songs.concat(arr((t.config||{}).songs)));
   c.voteSec=num(c.voteSec,120,15,900);c.prepMin=num(c.prepMin,5,0.5,30);c.finalSec=num(c.finalSec,60,15,600);return c}
@@ -233,7 +239,10 @@ const score=()=>{const sc=S.scores||{};return{a:Number(sc.a)||0,b:Number(sc.b)||
 function vsBand(){const sc=score();const has=sc.a+sc.b>0;
   return `<div class="vs"><div class="t a">${esc(C.teamA.name)}${has?`<span class="pts">${sc.a}</span>`:""}</div><div class="x">VS</div><div class="t b">${has?`<span class="pts">${sc.b}</span>`:""}${esc(C.teamB.name)}</div></div>`}
 function scoreLine(){const sc=score();return `<div class="tally"><span style="color:var(--a)">${esc(C.teamA.name)}</span><b>${sc.a} – ${sc.b}</b><span style="color:var(--b)">${esc(C.teamB.name)}</span></div>`}
-function themeCard(r){return `<div class="theme"><div><b>Morceau</b><span>${esc(r.song)}</span></div><div><b>Style</b><span>${esc(r.style)}</span></div>${r.condition?`<div><b>Condition</b><span>${esc(r.condition)}</span></div>`:""}</div>`}
+// options et résultats par groupe : {a:[...], b:[...]} (accepte aussi l'ancien format)
+const optsOf=(v,t)=>Array.isArray(v)?v:arr(v&&v[t]);
+const ofTeam=(v,t)=>v&&typeof v==="object"?v[t]:v;
+function themeCard(r){return `<div class="themes">${TEAMS.map(t=>`<div class="theme tcard" style="--tc:${color(t==="a"?C.teamA.color:C.teamB.color)}"><div class="tname">${esc(teamName(t))}</div><div><b>Morceau</b><span>${esc(ofTeam(r.song,t))}</span></div><div><b>Style</b><span>${esc(ofTeam(r.style,t))}</span></div></div>`).join("")}</div>${r.condition?`<div class="theme" style="margin-top:12px"><div><b>Condition</b><span>${esc(r.condition)}</span></div></div>`:""}`}
 function bars(kind,options,colors){const{m,tot}=tally(kind,options);return `<div class="bars">${options.map((o,i)=>{const p=tot?Math.round(m[o]*100/tot):0;return `<div class="bar" style="--c:${colors?colors[i]:"#5a4a70"}"><i style="width:${p}%"></i><span>${esc(colors?teamName(o):o)}</span><b>${m[o]} vote${m[o]>1?"s":""}</b></div>`}).join("")}</div>`}
 const timer=(cls="")=>S.endsAt?`<div class="timer ${cls}" data-timer>${fmt(left())}</div>`:"";
 function gauge(){const{m,tot}=tally("live",["a","b"]);const pa=tot?Math.round(m.a*100/tot):50;
@@ -253,9 +262,8 @@ function renderPublic(){
   if(ph==="attente"||!r){
     h=`<div class="stage">Bienvenue</div><h2>La battle va commencer</h2><p>À chaque manche, vous choisissez le morceau et le style que les musiciens devront jouer, puis vous votez pour la prestation que vous avez préférée. Gardez cette page ouverte : le vote apparaît ici tout seul.</p>`;
   }else if(ph==="vote"){
-    h=`<div class="stage">Manche ${esc(r.n)} · Fin du vote dans</div>${timer()}<h2>Quel morceau ?</h2>${list("morceau",arr(r.songOptions))}
-    <h2 style="margin-top:30px">Dans quel style ?</h2>${list("style",arr(r.styleOptions))}
-    <p class="mute" style="font-size:14px">Un morceau et un style. Vous pouvez changer d'avis jusqu'à la fin du vote.</p>`;
+    h=`<div class="stage">Manche ${esc(r.n)} · Fin du vote dans</div>${timer()}<p>Choisissez un morceau et un style <b>pour chaque groupe</b>. Vous pouvez changer d'avis jusqu'à la fin du chrono.</p>
+    ${TEAMS.map(t=>`<section class="half" style="--tc:${color(t==="a"?C.teamA.color:C.teamB.color)}"><h2>${esc(teamName(t))}</h2><h3>Quel morceau ?</h3>${list("morceau_"+t,optsOf(r.songOptions,t))}<h3>Dans quel style ?</h3>${list("style_"+t,optsOf(r.styleOptions,t))}</section>`).join("")}`;
   }else if(ph==="prepa"){
     h=`<div class="stage">Manche ${esc(r.n)} · Les musiciens se préparent</div>${timer()}<h2>Le thème est tombé</h2><div class="card">${themeCard(r)}</div>`;
   }else if(ph==="live"){
@@ -280,7 +288,7 @@ function renderScreen(){
   const r=round();const ph=S.phase;let h="",ctl="";
   const next=r?Number(r.n)+1:1;
   if(ph==="attente"||!r){h=`<div class="stage">${r?"Merci ! Prochaine manche dans un instant":"Bienvenue à la battle !"}</div><h2>Comment ça marche ?</h2>${howTo()}${score().a+score().b?`<div class="stage" style="margin-top:3vh">Score de la soirée</div>${scoreLine()}`:""}`;ctl=`<button class="primary" data-act="start">Lancer la manche ${next}</button>`}
-  else if(ph==="vote"){h=`<div class="stage">Manche ${esc(r.n)} · Votez sur votre téléphone</div>${timer()}<div class="duo"><div><h3>Quel morceau ?</h3>${bars("morceau",arr(r.songOptions))}</div><div><h3>Quel style ?</h3>${bars("style",arr(r.styleOptions))}</div></div>`;ctl=`<button class="small" data-act="skip">Clore le vote maintenant</button>`}
+  else if(ph==="vote"){h=`<div class="stage">Manche ${esc(r.n)} · Votez sur votre téléphone : un morceau et un style pour chaque groupe</div>${timer()}<div class="duo">${TEAMS.map(t=>`<div class="half" style="--tc:${color(t==="a"?C.teamA.color:C.teamB.color)}"><h3>${esc(teamName(t))}</h3>${bars("morceau_"+t,optsOf(r.songOptions,t))}<div style="height:1.5vh"></div>${bars("style_"+t,optsOf(r.styleOptions,t))}</div>`).join("")}</div>`;ctl=`<button class="small" data-act="skip">Clore le vote maintenant</button>`}
   else if(ph==="prepa"){h=`<div class="stage">Manche ${esc(r.n)} · Préparation en coulisses</div>${timer("huge")}${themeCard(r)}`;ctl=`<button class="small" data-act="skip">Commencer le live maintenant</button>`}
   else if(ph==="live"){h=`<div class="stage">Manche ${esc(r.n)} · Ça joue !</div>${themeCard(r)}`;ctl=`<button class="primary" data-act="final">Fin des prestations : ouvrir le vote</button>`}
   else if(ph==="final"){h=`<div class="stage">Manche ${esc(r.n)} · Votez sur votre téléphone</div>${timer()}<h2>Quelle prestation avez-vous préférée ?</h2>${gauge()}<div style="margin-top:3vh">${themeCard(r)}</div>`;ctl=`<button class="small" data-act="skip">Clore le vote maintenant</button>`}
@@ -294,13 +302,13 @@ function renderScreen(){
 const dur=sec=>sec%60?`${sec} s`:`${sec/60} min`;
 function howTo(){return `<ol class="howto">
   <li><b>Scannez le QR code</b> avec votre téléphone et gardez la page ouverte.</li>
-  <li><b>Votez</b> pour 1 morceau et 1 style (${dur(C.voteSec)}).</li>
+  <li><b>Votez</b> pour un morceau et un style pour chaque groupe (${dur(C.voteSec)}).</li>
   <li>Les musiciens se préparent ${dur(Math.round(C.prepMin*60))}, puis <b>les deux groupes jouent</b> l'un après l'autre.</li>
   <li>Après les deux prestations, <b>${dur(C.finalSec)} pour voter</b> pour votre équipe préférée : la jauge bouge en direct.</li>
   <li>À la fin du chrono, <b>la jauge désigne le gagnant</b> de la manche.</li></ol>
   <p class="hint">Et à tout moment : lancez votre chaussette !</p>`}
 function hint(ph){return `<p class="hint">${{
-  vote:"À vous : sur votre téléphone, choisissez 1 morceau et 1 style avant la fin du chrono.",
+  vote:"À vous : sur votre téléphone, choisissez un morceau et un style pour chaque groupe avant la fin du chrono.",
   prepa:"Les musiciens se préparent en coulisses. Gardez votre téléphone : vous voterez après les prestations.",
   live:"Écoutez bien les deux groupes : le vote s'ouvrira sur votre téléphone à la fin des prestations.",
   final:"À vous : touchez votre équipe préférée sur votre téléphone. À zéro, la jauge désigne le gagnant.",
@@ -311,8 +319,8 @@ function settingsHtml(){const d=C;return `<div class="set"><form class="card" id
   <label for="fs">Vote après les prestations (secondes)</label><input id="fs" type="number" min="15" max="600" value="${esc(d.finalSec)}">
   <label class="row" style="color:var(--ink)"><input type="checkbox" id="pct" style="width:auto" ${d.showPct?"checked":""}> Montrer le détail des votes au résultat</label>
   <details><summary style="cursor:pointer;margin:10px 0;font-weight:700">Listes de morceaux, styles et conditions</summary>
-  <label for="songs">Morceaux (${d.songs.length}, un par ligne, 5 tirés au sort à chaque manche)</label><textarea id="songs">${esc(d.songs.join("\n"))}</textarea>
-  <label for="styles">Styles (un par ligne, 5 tirés au sort)</label><textarea id="styles">${esc(d.styles.join("\n"))}</textarea>
+  <label for="songs">Morceaux (${d.songs.length}, un par ligne, 3 tirés au sort par groupe à chaque manche)</label><textarea id="songs">${esc(d.songs.join("\n"))}</textarea>
+  <label for="styles">Styles (un par ligne, 3 tirés au sort par groupe)</label><textarea id="styles">${esc(d.styles.join("\n"))}</textarea>
   <label for="conds">Conditions spéciales (une par ligne)</label><textarea id="conds" style="min-height:110px">${esc(d.conditions.join("\n"))}</textarea></details>
   <div class="row" style="margin-top:12px"><button class="primary">Enregistrer</button><button type="button" data-act="closeset">Fermer</button><span style="flex:1"></span><button type="button" id="resetbtn" data-act="reset">Remettre la soirée à zéro</button></div>
   <p class="mute" style="font-size:14px;margin:6px 0 0">La remise à zéro efface manches, votes, chaussettes et score. Les réglages restent.</p></form></div>`}
@@ -321,15 +329,15 @@ function settingsHtml(){const d=C;return `<div class="set"><form class="card" id
 const setState=s=>store.set("state",JSON.parse(JSON.stringify(s)));
 // chaque morceau déjà proposé est écarté jusqu'à épuisement de la liste
 function drawSongs(s){let used=new Set(arr(s.used).map(norm));let pool=C.songs.filter(x=>!used.has(norm(x)));
-  if(pool.length<N_OPTIONS){used=new Set();pool=C.songs.slice();toast("Tous les morceaux ont été proposés : la liste repart de zéro")}
-  const pickd=shuffle(pool).slice(0,N_OPTIONS);s.used=[...used].concat(pickd.map(norm));return pickd}
+  if(pool.length<2*N_OPTIONS){used=new Set();pool=C.songs.slice();toast("Tous les morceaux ont été proposés : la liste repart de zéro")}
+  const pickd=shuffle(pool).slice(0,2*N_OPTIONS);s.used=[...used].concat(pickd.map(norm));return{a:pickd.slice(0,N_OPTIONS),b:pickd.slice(N_OPTIONS)}}
 function step(a){
   const r=Object.assign({},round()||{});const s=Object.assign({},S);const now=store.now();
-  if(a==="start"){if(r.song&&!arr(s.played).includes(r.song))s.played=arr(s.played).concat([r.song]);
-    s.round={id:"r"+Date.now().toString(36),n:(Number(r.n)||0)+1,songOptions:drawSongs(s),styleOptions:shuffle(C.styles).slice(0,N_OPTIONS)};
+  if(a==="start"){const st=shuffle(C.styles).slice(0,2*N_OPTIONS);
+    s.round={id:"r"+Date.now().toString(36),n:(Number(r.n)||0)+1,songOptions:drawSongs(s),styleOptions:{a:st.slice(0,N_OPTIONS),b:st.slice(N_OPTIONS)}};
     s.phase="vote";s.endsAt=now+C.voteSec*1000}
   else if(a==="skip"||a==="auto"){
-    if(s.phase==="vote"){r.song=winnerOf("morceau",arr(r.songOptions));r.style=winnerOf("style",arr(r.styleOptions));r.condition=pick(C.conditions);s.round=r;s.phase="prepa";s.endsAt=now+C.prepMin*60000}
+    if(s.phase==="vote"){r.song={};r.style={};TEAMS.forEach(t=>{r.song[t]=winnerOf("morceau_"+t,optsOf(r.songOptions,t));r.style[t]=winnerOf("style_"+t,optsOf(r.styleOptions,t))});r.condition=pick(C.conditions);s.round=r;s.phase="prepa";s.endsAt=now+C.prepMin*60000}
     else if(s.phase==="prepa"){s.phase="live";s.endsAt=null}
     else if(s.phase==="final"){const{tot}=tally("live",["a","b"]);const{m}=tally("live",["a","b"]);r.winner=tot&&m.a!==m.b?(m.a>m.b?"a":"b"):null;
       if(r.winner&&!r.counted){const sc=score();sc[r.winner]++;s.scores=sc;r.counted=true}s.round=r;s.phase="resultat";s.endsAt=null}
@@ -349,7 +357,7 @@ function saveSettings(){const lines=id=>$(id).value.split("\n").map(x=>x.trim())
   const c={teamA:{name:$("#an").value.trim()||"Équipe A",color:$("#ac").value},teamB:{name:$("#bn").value.trim()||"Équipe B",color:$("#bc").value},
     voteSec:num($("#vs").value,120,15,900),prepMin:num($("#pm").value,5,0.5,30),finalSec:num($("#fs").value,60,15,600),showPct:$("#pct").checked,
     songs:dedupe(lines("#songs")),styles:dedupe(lines("#styles")),conditions:dedupe(lines("#conds")),songsV:2};
-  if(c.songs.length<N_OPTIONS||c.styles.length<N_OPTIONS)return toast(`Il faut au moins ${N_OPTIONS} morceaux et ${N_OPTIONS} styles`);
+  if(c.songs.length<2*N_OPTIONS||c.styles.length<2*N_OPTIONS)return toast(`Il faut au moins ${2*N_OPTIONS} morceaux et ${2*N_OPTIONS} styles`);
   if(!c.conditions.length)c.conditions=["Aucune condition spéciale"];
   showSet=false;store.set("config",c);toast("Réglages enregistrés")}
 
@@ -367,7 +375,7 @@ function throwSock(){const r=round();const last=Number(ls("battle-sock")||0);
 
 /* ---------- Événements ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.vote){const r=round();if(!r)return;const k=b.dataset.vote;const open={morceau:["vote"],style:["vote"],live:["final"]}[k]||[];
+  if(b.dataset.vote){const r=round();if(!r)return;const k=b.dataset.vote;const open=/^(morceau|style)_[ab]$/.test(k)?["vote"]:k==="live"?["final"]:[];
     if(!open.includes(S.phase)||left()<=0)return toast("Ce vote est fermé");store.set(`votes/${r.id}/${k}/${voter}`,b.dataset.val);return}
   if(b.id==="sock")return throwSock();
   const a=b.dataset.act;if(!a)return;e.preventDefault();
@@ -397,7 +405,7 @@ addEventListener("hashchange",()=>{lastPub=null;trackPresence();render()});
 /* ---------- Mise à jour automatique ----------
    Une icône d'écran d'accueil ou un onglet resté ouvert garde l'ancienne page en mémoire.
    La page compare sa version à version.json et se recharge d'elle-même, sans couper un minuteur en cours. */
-const BUILD="2026-12-28-1";let newBuild=null;
+const BUILD="2026-12-28-2";let newBuild=null;
 function tryReload(){if(!newBuild)return;
   const busy=view()==="ecran"?["vote","prepa","final"].includes(S.phase)&&left()>0:["vote","final"].includes(S.phase)&&!document.hidden;
   if(busy)return;location.replace(baseUrl()+"?v="+encodeURIComponent(newBuild)+location.hash)}
@@ -409,7 +417,6 @@ addEventListener("pageshow",e=>{if(e.persisted)checkVersion()});
 checkVersion();
 trackPresence();
 store.sub(t=>{T=t||{};C=cfg(T);S=Object.assign({phase:"attente"},T.state||{});
-  if(S.round){S.round.songOptions=arr(S.round.songOptions);S.round.styleOptions=arr(S.round.styleOptions)}
   render();flySocks()});
 }
 </script>
